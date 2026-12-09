@@ -1,23 +1,17 @@
-:root {
-  font-family: Inter, Arial, sans-serif;
-  font-synthesis: none;
-  text-rendering: optimizeLegibility;
-  -webkit-font-smoothing: antialiased;
-  -moz-osx-font-smoothing: grayscale;
-}
+@import "tailwindcss";
 
-* {
-  box-sizing: border-box;
-}
-
-html,
-body,
-#root {
-  margin: 0;
-  min-width: 320px;
-  min-height: 100%;
+/* Farger hentet fra Turnip-logoen. */
+@theme {
+  --color-turnip: #386352;
+  --color-turnip-dark: #2a4b3e;
+  --color-sage: #9eae9e;
+  --color-sage-light: #eef2ef;
+  --color-mauve: #aa739d;
+  /* Mørkere variant med god nok kontrast til tekst og knapper (WCAG AA). */
+  --color-mauve-dark: #7d4f72;
+  --color-mist: #d5dddc;
 }
 
 body {
-  min-height: 100vh;
+  @apply bg-sage-light text-slate-900 antialiased;
 }
