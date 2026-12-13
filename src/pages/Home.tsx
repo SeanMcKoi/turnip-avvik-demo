@@ -1,60 +1,89 @@
-import { USER } from "../data";
-import type { Deviation, Page } from "../types";
+import { PROJECTS } from "../data";
+import { card, secondaryButton, select, title } from "../styles";
+import Screen from "../components/Screen";
+import type { Page } from "../types";
 
 type Props = {
-  deviations: Deviation[];
+  project: string;
+  onProjectChange: (project: string) => void;
   onNavigate: (page: Page) => void;
+  onLogout: () => void;
 };
 
-// Etter innlogging velger brukeren hvor de jobber fra.
-function Home({ deviations, onNavigate }: Props) {
-  const active = deviations.filter((d) => d.status !== "Lukket").length;
-
+function Home({ project, onProjectChange, onNavigate, onLogout }: Props) {
   return (
-    <div className="mx-auto grid max-w-3xl gap-6">
-      <div>
-        <h1 className="text-2xl font-bold">Hei, {USER.split(" ")[0]}!</h1>
-        <p className="mt-1 text-slate-600">Hvor registrerer du fra i dag?</p>
-      </div>
+    <Screen backLabel="Logg ut" onBack={onLogout}>
+      <div className="grid gap-5 md:grid-cols-2 md:gap-6">
+        <h1 className={`${title} text-center md:col-span-2 md:text-4xl`}>
+          Hva vil du registrere?
+        </h1>
 
-      <div className="grid gap-4 sm:grid-cols-2">
-        <button
-          onClick={() => onNavigate("site")}
-          className="grid gap-2 rounded-xl bg-turnip p-6 text-left text-white shadow-sm hover:bg-turnip-dark"
+        <div
+          className={`${card} grid gap-3 p-4 md:col-span-2 md:grid-cols-[1fr_20rem] md:items-center md:px-6`}
         >
-          <span className="text-4xl">📷</span>
-          <span className="text-xl font-bold">Avvik på byggeplassen</span>
-          <span className="text-white/85">
-            Ta bilde og snakk inn hva du ser. AI fyller ut avviket for deg.
-          </span>
-        </button>
+          <div>
+            <p className="text-xs font-semibold tracking-wide">DITT PROSJEKT</p>
+            <p className="mt-2 text-lg font-bold">{project}</p>
+          </div>
+          <label className="sr-only" htmlFor="project">
+            Bytt prosjekt
+          </label>
+          <select
+            id="project"
+            value={project}
+            onChange={(e) => onProjectChange(e.target.value)}
+            className={select}
+          >
+            {PROJECTS.map((p) => (
+              <option key={p}>{p}</option>
+            ))}
+          </select>
+        </div>
 
-        <button
+        <Choice
+          heading="Prosjektering og administrasjon"
+          text="Meld fra om feil eller risiko, som tegninger, innkjøp, plan eller budsjett."
           onClick={() => onNavigate("plan")}
-          className="grid gap-2 rounded-xl bg-white p-6 text-left shadow-sm ring-2 ring-turnip hover:bg-sage-light"
+        />
+        <Choice
+          heading="Avvik Byggeplass"
+          text="Meld fra om noe du ser på plassen, som farlige forhold, feil utførelse eller skader."
+          onClick={() => onNavigate("site")}
+        />
+
+        <button
+          onClick={() => onNavigate("list")}
+          className={`${secondaryButton} mt-4 w-full text-base md:col-span-2 md:w-auto md:justify-self-center md:px-10`}
         >
-          <span className="text-4xl text-turnip">⌗</span>
-          <span className="text-xl font-bold text-turnip">Sjekk tegninger</span>
-          <span className="text-slate-600">
-            Last opp plantegning og notater. AI finner avvik før de oppstår.
-          </span>
+          Se tidligere registrerte saker
         </button>
       </div>
+    </Screen>
+  );
+}
 
-      <button
-        onClick={() => onNavigate("list")}
-        className="flex items-center justify-between rounded-xl bg-white p-5 text-left shadow-sm"
-      >
-        <span>
-          <span className="block font-semibold">Mine avvik</span>
-          <span className="text-sm text-slate-600">
-            {active === 1 ? "1 aktiv sak" : `${active} aktive saker`} · følg
-            status og svar på spørsmål
-          </span>
+function Choice({
+  heading,
+  text,
+  onClick,
+}: {
+  heading: string;
+  text: string;
+  onClick: () => void;
+}) {
+  return (
+    <button
+      onClick={onClick}
+      className={`${card} grid content-start gap-3 border-2 border-sage p-5 text-left transition hover:bg-panel md:p-8`}
+    >
+      <span className="flex items-start justify-between gap-3">
+        <span className="text-xl font-semibold text-heading md:text-2xl">
+          {heading}
         </span>
-        <span className="text-2xl text-turnip">→</span>
-      </button>
-    </div>
+        <span className="text-xl font-bold">→</span>
+      </span>
+      <span className="text-sm md:text-base">{text}</span>
+    </button>
   );
 }
 

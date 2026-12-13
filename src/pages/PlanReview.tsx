@@ -1,24 +1,30 @@
 import { useState } from "react";
-import { SeverityBadge } from "../components/Badges";
+import { AiSourceBadge, SeverityBadge } from "../components/Badges";
 import Confirmation from "../components/Confirmation";
 import PlanView from "../components/PlanView";
 import ProjectInfo from "../components/ProjectInfo";
+import Screen from "../components/Screen";
 import SpeechInput from "../components/SpeechInput";
 import WhoSees from "../components/WhoSees";
-import { DEMO_PLAN, DEMO_SPEECH_PLAN, PROJECTS, formatTime } from "../data";
+import { DEMO_PLAN, DEMO_SPEECH_PLAN, formatTime } from "../data";
 import { findPlanDeviations, type AiSource } from "../ai";
-import { AiSourceBadge } from "../components/Badges";
+import { card, primaryButton, secondaryButton, title } from "../styles";
 import type { Deviation, NewDeviation, PlanFinding } from "../types";
 
 type Props = {
+  project: string;
   onSubmit: (items: NewDeviation[]) => Deviation[];
-  onShowList: () => void;
+  onOpen: (id: string) => void;
+  onBack: () => void;
 };
 
-// Kontorflyten for byggingeniører: last opp tegning og notater, og la AI
-// finne avvik før de oppstår på byggeplassen.
-function PlanReview({ onSubmit, onShowList }: Props) {
-  const [project, setProject] = useState(PROJECTS[0]);
+function PlanReview({
+  project: initialProject,
+  onSubmit,
+  onOpen,
+  onBack,
+}: Props) {
+  const [project, setProject] = useState(initialProject);
   const [time, setTime] = useState(formatTime(new Date()));
   const [plan, setPlan] = useState<string | null>(null);
   const [notes, setNotes] = useState("");
@@ -78,173 +84,191 @@ function PlanReview({ onSubmit, onShowList }: Props) {
 
   if (sent) {
     return (
-      <Confirmation deviations={sent} onNew={reset} onShowList={onShowList} />
+      <Screen onBack={onBack} width="narrow">
+        <Confirmation
+          deviations={sent}
+          onOpen={onOpen}
+          onNew={reset}
+          onHome={onBack}
+        />
+      </Screen>
     );
   }
 
   return (
-    <div className="grid gap-6">
-      <div>
-        <h1 className="text-2xl font-bold">Sjekk tegninger</h1>
-        <p className="mt-1 text-slate-600">
-          Last opp en plantegning og egne notater. AI finner mulige avvik før de
-          oppstår på byggeplassen.
-        </p>
-      </div>
-
-      <div className="grid items-start gap-6 lg:grid-cols-[1fr_400px]">
-        {/* Venstre: tegningen */}
-        <div className="rounded-xl bg-white p-4 shadow-sm lg:sticky lg:top-20">
-          {plan ? (
-            <div className="grid gap-3">
-              <PlanView
-                src={plan}
-                activeId={activeId}
-                onSelect={setActiveId}
-                pins={findings.map((f, i) => ({
-                  id: f.id,
-                  label: String(i + 1),
-                  x: f.pin.x,
-                  y: f.pin.y,
-                  critical: f.severity === "Kritisk",
-                }))}
-              />
-              <button
-                type="button"
-                onClick={reset}
-                className="justify-self-start text-sm font-semibold text-turnip underline"
-              >
-                Bytt tegning
-              </button>
-            </div>
-          ) : (
-            <div className="grid place-items-center gap-3 rounded-lg border-2 border-dashed border-sage px-6 py-20 text-center">
-              <p className="text-lg font-semibold">Last opp plantegning</p>
-              <p className="text-sm text-slate-600">
-                PNG eller JPG. I en ekte løsning også PDF og IFC.
-              </p>
-              <div className="flex flex-wrap justify-center gap-2">
-                <label className="cursor-pointer rounded-lg bg-turnip px-5 py-3 font-semibold text-white">
-                  Velg fil
-                  <input
-                    type="file"
-                    accept="image/*"
-                    className="hidden"
-                    onChange={(e) => {
-                      const file = e.target.files?.[0];
-                      if (file) setPlan(URL.createObjectURL(file));
-                    }}
-                  />
-                </label>
-                <button
-                  type="button"
-                  onClick={() => setPlan(DEMO_PLAN)}
-                  className="rounded-lg bg-white px-5 py-3 font-semibold text-turnip ring-1 ring-turnip"
-                >
-                  Bruk demo-tegning
-                </button>
-              </div>
-            </div>
-          )}
+    <Screen onBack={onBack} width="wide">
+      <div className="grid gap-6">
+        <div>
+          <h1 className={title}>Prosjektering og administrasjon</h1>
+          <p className="mt-1">
+            Last opp en plantegning og egne notater. AI finner mulige avvik før
+            de oppstår på byggeplassen.
+          </p>
         </div>
 
-        {/* Høyre: notater og funn */}
-        <div className="grid gap-5">
-          <ProjectInfo
-            project={project}
-            time={time}
-            onChange={(p, t) => {
-              setProject(p);
-              setTime(t);
-            }}
-          />
-
-          <SpeechInput
-            value={notes}
-            onChange={setNotes}
-            demoText={DEMO_SPEECH_PLAN}
-            label="Dine notater (valgfritt)"
-            placeholder="Hva skal AI se ekstra etter? F.eks. «sjekk rømningsveier»"
-          />
-
-          <button
-            type="button"
-            onClick={analyze}
-            disabled={!plan || analyzing}
-            className="rounded-lg bg-mauve-dark py-3 font-semibold text-white disabled:opacity-40"
-          >
-            {analyzing
-              ? "AI sjekker tegningen mot TEK17 …"
-              : "✦ Finn avvik med AI"}
-          </button>
-
-          {findings.length > 0 && (
-            <>
-              <div>
-                <div className="flex flex-wrap items-center justify-between gap-2">
-                  <p className="font-semibold">
-                    AI fant {findings.length} mulige avvik
-                  </p>
-                  <AiSourceBadge source={aiSource} />
-                </div>
-                <p className="text-sm text-slate-600">
-                  Velg hvilke du vil sende inn. Trykk for å se dem på tegningen.
-                </p>
-              </div>
-
-              <ul className="grid gap-2">
-                {findings.map((f, i) => (
-                  <li
-                    key={f.id}
-                    onClick={() => setActiveId(f.id)}
-                    className={`flex cursor-pointer gap-3 rounded-lg bg-white p-3 ring-2 ${
-                      f.id === activeId ? "ring-turnip" : "ring-transparent"
-                    }`}
+        <div className="grid items-start gap-6 lg:grid-cols-[1fr_400px]">
+          <div className="grid gap-6 max-lg:contents">
+            <div className={`${card} p-4 max-lg:order-1`}>
+              {plan ? (
+                <div className="grid gap-3">
+                  <PlanView
+                    src={plan}
+                    activeId={activeId}
+                    onSelect={setActiveId}
+                    pins={findings.map((f, i) => ({
+                      id: f.id,
+                      label: String(i + 1),
+                      x: f.pin.x,
+                      y: f.pin.y,
+                      critical: f.severity === "Kritisk",
+                    }))}
+                  />
+                  <button
+                    type="button"
+                    onClick={reset}
+                    className="justify-self-start text-sm font-semibold underline"
                   >
-                    <input
-                      type="checkbox"
-                      checked={selected.includes(f.id)}
-                      onChange={() => toggle(f.id)}
-                      onClick={(e) => e.stopPropagation()}
-                      className="mt-1 size-4 accent-turnip"
-                      aria-label={`Send inn ${f.title}`}
-                    />
-                    <span
-                      className={`grid size-6 shrink-0 place-items-center rounded-full text-xs font-bold text-white ${
-                        f.severity === "Kritisk" ? "bg-red-600" : "bg-amber-500"
+                    Bytt tegning
+                  </button>
+                </div>
+              ) : (
+                <div className="grid place-items-center gap-3 rounded-lg border-2 border-dashed border-sage px-6 py-20 text-center">
+                  <p className="text-lg font-semibold">Last opp plantegning</p>
+                  <p className="text-sm">
+                    PNG eller JPG. I en ekte løsning også PDF og IFC.
+                  </p>
+                  <div className="flex flex-wrap justify-center gap-2">
+                    <label className={`${primaryButton} cursor-pointer`}>
+                      Velg fil
+                      <input
+                        type="file"
+                        accept="image/*"
+                        className="hidden"
+                        onChange={(e) => {
+                          const file = e.target.files?.[0];
+                          if (file) setPlan(URL.createObjectURL(file));
+                        }}
+                      />
+                    </label>
+                    <button
+                      type="button"
+                      onClick={() => setPlan(DEMO_PLAN)}
+                      className={secondaryButton}
+                    >
+                      Bruk demo-tegning
+                    </button>
+                  </div>
+                </div>
+              )}
+            </div>
+
+            {findings.length > 0 && (
+              <div className="grid gap-3 max-lg:order-3">
+                <div>
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <p className="font-semibold">
+                      AI fant {findings.length} mulige avvik
+                    </p>
+                    <AiSourceBadge source={aiSource} />
+                  </div>
+                  <p className="text-sm">
+                    Velg hvilke du vil sende inn. Trykk for å se dem på
+                    tegningen.
+                  </p>
+                </div>
+
+                <ul className="grid gap-2 lg:grid-cols-2">
+                  {findings.map((f, i) => (
+                    <li
+                      key={f.id}
+                      onClick={() => setActiveId(f.id)}
+                      className={`flex cursor-pointer gap-3 rounded-xl border-2 bg-white p-3 ${
+                        f.id === activeId ? "border-primary" : "border-line"
                       }`}
                     >
-                      {i + 1}
-                    </span>
-                    <div className="grid gap-1">
-                      <div className="flex flex-wrap items-center gap-2">
-                        <p className="font-semibold">{f.title}</p>
-                        <SeverityBadge value={f.severity} />
+                      <input
+                        type="checkbox"
+                        checked={selected.includes(f.id)}
+                        onChange={() => toggle(f.id)}
+                        onClick={(e) => e.stopPropagation()}
+                        className="mt-1 size-4 accent-primary"
+                        aria-label={`Send inn ${f.title}`}
+                      />
+                      <span
+                        className={`grid size-6 shrink-0 place-items-center rounded-full text-xs font-bold text-white ${
+                          f.severity === "Kritisk"
+                            ? "bg-red-600"
+                            : "bg-amber-500"
+                        }`}
+                      >
+                        {i + 1}
+                      </span>
+                      <div className="grid gap-1">
+                        <div className="flex flex-wrap items-center gap-2">
+                          <p className="font-semibold">{f.title}</p>
+                          <SeverityBadge value={f.severity} />
+                        </div>
+                        <p className="text-xs font-semibold">
+                          {f.location} · {f.category}
+                        </p>
+                        <p className="text-sm">{f.description}</p>
                       </div>
-                      <p className="text-xs font-semibold text-turnip">
-                        {f.location} · {f.category}
-                      </p>
-                      <p className="text-sm text-slate-600">{f.description}</p>
-                    </div>
-                  </li>
-                ))}
-              </ul>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            )}
+          </div>
 
-              <WhoSees />
+          <div className="grid gap-5 max-lg:contents lg:sticky lg:top-4">
+            <div className="grid gap-5 max-lg:order-2">
+              <ProjectInfo
+                project={project}
+                time={time}
+                onChange={(p, t) => {
+                  setProject(p);
+                  setTime(t);
+                }}
+              />
+
+              <SpeechInput
+                value={notes}
+                onChange={setNotes}
+                demoText={DEMO_SPEECH_PLAN}
+                label="Dine notater (valgfritt)"
+                placeholder="Hva skal AI se ekstra etter? F.eks. «sjekk rømningsveier»"
+              />
 
               <button
                 type="button"
-                onClick={submit}
-                disabled={selected.length === 0}
-                className="rounded-lg bg-turnip py-4 text-lg font-semibold text-white hover:bg-turnip-dark disabled:opacity-40"
+                onClick={analyze}
+                disabled={!plan || analyzing}
+                className={`${secondaryButton} w-full text-base`}
               >
-                Send inn {selected.length} avvik
+                {analyzing
+                  ? "AI sjekker tegningen mot TEK17 …"
+                  : "✦ Finn avvik med AI"}
               </button>
-            </>
-          )}
+            </div>
+
+            {findings.length > 0 && (
+              <div className="grid gap-5 max-lg:order-4">
+                <WhoSees />
+
+                <button
+                  type="button"
+                  onClick={submit}
+                  disabled={selected.length === 0}
+                  className={`${primaryButton} w-full`}
+                >
+                  Send inn {selected.length} avvik
+                </button>
+              </div>
+            )}
+          </div>
         </div>
       </div>
-    </div>
+    </Screen>
   );
 }
 

@@ -1,24 +1,18 @@
 import { useEffect, useRef, useState } from "react";
+import { field, fieldLabel } from "../styles";
 
 type Props = {
   value: string;
   onChange: (text: string) => void;
-  // Teksten som «snakkes inn» i demoen.
   demoText: string;
   label: string;
   placeholder: string;
 };
 
-// SIMULERT TALEOPPTAK
-// Knappen later som den tar opp og skriver demoteksten ord for ord, slik
-// live-transkribering ville sett ut. Brukertesten viste at folk ikke skjønte
-// at opptaket blir til tekst, så teksten vises i en tydelig boks mens man
-// snakker. Ekte løsning er beskrevet i README.md.
 function SpeechInput({ value, onChange, demoText, label, placeholder }: Props) {
   const [recording, setRecording] = useState(false);
   const timer = useRef<number | undefined>(undefined);
 
-  // Stopp opptaket hvis brukeren går til en annen side.
   useEffect(() => () => clearInterval(timer.current), []);
 
   function start() {
@@ -42,50 +36,49 @@ function SpeechInput({ value, onChange, demoText, label, placeholder }: Props) {
   }
 
   return (
-    <div>
-      <div className="flex items-center justify-between gap-3">
-        <label htmlFor="speech" className="font-semibold">
-          {label}
-        </label>
+    <div className="grid gap-3">
+      <p className="text-base font-bold">Stemmeopptak</p>
 
-        {recording ? (
-          <button
-            type="button"
-            onClick={stop}
-            className="flex items-center gap-2 rounded-full bg-red-600 px-4 py-2 font-semibold text-white"
-          >
-            <span className="size-2.5 animate-pulse rounded-full bg-white" />
+      {recording ? (
+        <button
+          type="button"
+          onClick={stop}
+          className="grid size-[90px] place-items-center justify-self-center rounded-full bg-red-700 text-sm font-semibold text-white shadow-card"
+        >
+          <span className="grid justify-items-center gap-1.5">
+            <span className="size-3 animate-pulse rounded-full bg-white" />
             Stopp opptak
-          </button>
-        ) : (
-          <button
-            type="button"
-            onClick={start}
-            className="flex items-center gap-2 rounded-full bg-turnip px-4 py-2 font-semibold text-white hover:bg-turnip-dark"
-          >
-            <MicIcon />
-            Snakk inn
-          </button>
-        )}
-      </div>
+          </span>
+        </button>
+      ) : (
+        <button
+          type="button"
+          onClick={start}
+          className="grid size-[90px] place-items-center justify-self-center rounded-full bg-primary-dark text-sm font-semibold text-white shadow-card hover:bg-primary"
+        >
+          <span className="grid justify-items-center gap-1">
+            <MicIcon />+ Ta opptak
+          </span>
+        </button>
+      )}
 
-      <p className="mt-1 text-sm text-slate-600">
+      <p className="text-center text-sm">
         {recording
           ? "Lytter … teksten dukker opp under mens du snakker."
           : "Snakk eller skriv. Opptaket blir gjort om til tekst som du kan rette."}
       </p>
 
-      <textarea
-        id="speech"
-        value={value}
-        onChange={(e) => onChange(e.target.value)}
-        readOnly={recording}
-        rows={4}
-        placeholder={placeholder}
-        className={`mt-3 w-full rounded-lg border-2 bg-white p-3 outline-none focus:border-turnip ${
-          recording ? "border-red-400" : "border-mist"
-        }`}
-      />
+      <label className={fieldLabel}>
+        {label}
+        <textarea
+          value={value}
+          onChange={(e) => onChange(e.target.value)}
+          readOnly={recording}
+          rows={4}
+          placeholder={placeholder}
+          className={`${field} py-2 ${recording ? "border-red-700" : ""}`}
+        />
+      </label>
     </div>
   );
 }
@@ -94,7 +87,7 @@ function MicIcon() {
   return (
     <svg
       viewBox="0 0 24 24"
-      className="size-4"
+      className="size-6"
       fill="none"
       stroke="currentColor"
       strokeWidth="2"

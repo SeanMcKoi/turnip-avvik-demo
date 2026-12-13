@@ -1,17 +1,25 @@
 @import "tailwindcss";
 
-/* Farger hentet fra Turnip-logoen. */
 @theme {
-  --color-turnip: #386352;
-  --color-turnip-dark: #2a4b3e;
-  --color-sage: #9eae9e;
-  --color-sage-light: #eef2ef;
-  --color-mauve: #aa739d;
-  /* Mørkere variant med god nok kontrast til tekst og knapper (WCAG AA). */
-  --color-mauve-dark: #7d4f72;
-  --color-mist: #d5dddc;
+  --font-sans: "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;
+  --color-paper: #f4f2ee;
+  --color-primary: #32624e;
+  --color-primary-dark: #223a2e;
+  --color-heading: #243b2f;
+  --color-sage: #94a694;
+  --color-mauve: #be799f;
+  --color-ink: #1a1a1a;
+  --color-panel: #edebe6;
+  --color-line: #d6d3cc;
+  --color-field: #8a8a8a;
+  --shadow-card: 0 2px 6px rgb(0 0 0 / 0.12);
 }
 
 body {
-  @apply bg-sage-light text-slate-900 antialiased;
+  @apply bg-paper font-sans text-ink antialiased;
+}
+
+:focus-visible {
+  outline: 2px solid var(--color-primary);
+  outline-offset: 2px;
 }

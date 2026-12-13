@@ -9,7 +9,6 @@ dotenv.config();
 const app = express();
 const port = 3001;
 
-// Uten nøkkel kjører serveren likevel, og frontenden bruker simulert AI.
 const openai = process.env.OPENAI_API_KEY
   ? new OpenAI({ apiKey: process.env.OPENAI_API_KEY })
   : null;
@@ -17,7 +16,6 @@ const openai = process.env.OPENAI_API_KEY
 app.use(cors());
 app.use(express.json({ limit: "15mb" }));
 
-// Sender tekst og eventuelt et bilde til OpenAI og returnerer svaret som JSON.
 async function askOpenAi(client: OpenAI, prompt: string, image?: string) {
   const content: OpenAI.Responses.ResponseInputContent[] = [
     { type: "input_text", text: prompt },
@@ -36,7 +34,6 @@ async function askOpenAi(client: OpenAI, prompt: string, image?: string) {
   return JSON.parse(response.output_text);
 }
 
-// Sørger for at svaret bruker våre kategorier og alvorlighetsgrader.
 function cleanSuggestion(raw: Record<string, unknown>) {
   return {
     title: String(raw.title ?? "Avvik"),
@@ -52,7 +49,6 @@ function isImage(image: unknown) {
   return typeof image === "string" && image.startsWith("data:image/");
 }
 
-// Byggeplass: beskrivelse (fra tale eller tekst) og eventuelt et bilde.
 app.post("/api/analyze-report", async (req, res) => {
   if (!openai) {
     res.status(503).json({ error: "OPENAI_API_KEY mangler." });
@@ -92,7 +88,6 @@ app.post("/api/analyze-report", async (req, res) => {
   }
 });
 
-// Kontor: plantegning og notater fra ingeniøren.
 app.post("/api/analyze-plan", async (req, res) => {
   if (!openai) {
     res.status(503).json({ error: "OPENAI_API_KEY mangler." });

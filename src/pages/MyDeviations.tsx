@@ -1,82 +1,100 @@
 import { useState } from "react";
-import { SeverityBadge, StatusBadge } from "../components/Badges";
+import { StatusDot } from "../components/Badges";
 import PlanView from "../components/PlanView";
-import { USER, formatTime } from "../data";
+import Screen from "../components/Screen";
+import { USER, formatTime, projectNumber } from "../data";
+import { card, field, panel, primaryButton, select, title } from "../styles";
 import type { Deviation, Status } from "../types";
 
 type Props = {
   deviations: Deviation[];
+  initialOpenId?: string;
   onUpdate: (deviation: Deviation) => void;
+  onBack: () => void;
 };
 
-// Oppfølging av innsendte avvik: status og en tråd for spørsmål.
-// Både testbrukerne og Turnip ønsket dette.
-function MyDeviations({ deviations, onUpdate }: Props) {
-  const [tab, setTab] = useState<"active" | "closed">("active");
-  const [openId, setOpenId] = useState<string>();
-
-  const shown = deviations.filter((d) =>
-    tab === "active" ? d.status !== "Lukket" : d.status === "Lukket",
-  );
+function MyDeviations({ deviations, initialOpenId, onUpdate, onBack }: Props) {
+  const [openId, setOpenId] = useState(initialOpenId);
+  const open = deviations.find((d) => d.id === openId);
 
   return (
-    <div className="mx-auto grid max-w-3xl gap-5">
-      <h1 className="text-2xl font-bold">Mine avvik</h1>
+    <Screen onBack={open ? () => setOpenId(undefined) : onBack} width="wide">
+      <div className="grid gap-6 lg:grid-cols-[minmax(0,26rem)_1fr] lg:items-start">
+        <section className={`grid gap-5 ${open ? "max-lg:hidden" : ""}`}>
+          <List
+            deviations={deviations}
+            openId={openId}
+            onOpen={setOpenId}
+            onNew={onBack}
+          />
+        </section>
 
-      <div className="grid grid-cols-2 rounded-lg bg-white p-1 ring-1 ring-mist">
-        {(["active", "closed"] as const).map((t) => (
-          <button
-            key={t}
-            onClick={() => setTab(t)}
-            className={`rounded-md py-2 font-semibold ${
-              tab === t ? "bg-turnip text-white" : "text-slate-600"
-            }`}
-          >
-            {t === "active" ? "Aktive" : "Lukkede"} (
-            {
-              deviations.filter(
-                (d) => (t === "active") === (d.status !== "Lukket"),
-              ).length
-            }
-            )
-          </button>
-        ))}
+        <section
+          className={`lg:sticky lg:top-4 ${open ? "" : "max-lg:hidden"}`}
+        >
+          {open ? (
+            <Details deviation={open} onUpdate={onUpdate} />
+          ) : (
+            <p className={`${panel} p-8 text-center`}>
+              Velg en registrering for å se detaljer, status og spørsmål.
+            </p>
+          )}
+        </section>
+      </div>
+    </Screen>
+  );
+}
+
+function List({
+  deviations,
+  openId,
+  onOpen,
+  onNew,
+}: {
+  deviations: Deviation[];
+  openId?: string;
+  onOpen: (id: string) => void;
+  onNew: () => void;
+}) {
+  return (
+    <>
+      <div className="text-center lg:text-left">
+        <h1 className={title}>Mine Registreringer</h1>
+        <p className="mt-2 text-left">{deviations.length} registreringer</p>
       </div>
 
-      {shown.length === 0 && (
-        <p className="rounded-lg bg-white p-6 text-center text-slate-600">
-          Ingen avvik her.
-        </p>
-      )}
-
-      <ul className="grid gap-3">
-        {shown.map((d) => (
-          <li key={d.id} className="rounded-xl bg-white shadow-sm">
+      <ul className="grid gap-4">
+        {deviations.map((d) => (
+          <li key={d.id}>
             <button
-              onClick={() => setOpenId(openId === d.id ? undefined : d.id)}
-              className="grid w-full gap-1 p-4 text-left"
+              onClick={() => onOpen(d.id)}
+              aria-current={d.id === openId}
+              className={`${card} grid w-full gap-1 border-2 p-4 text-left transition hover:bg-panel ${
+                d.id === openId ? "border-primary" : "border-sage"
+              }`}
             >
-              <div className="flex flex-wrap items-center justify-between gap-2">
-                <span className="text-xs font-semibold tracking-wide text-turnip">
-                  {d.id} ·{" "}
-                  {d.source === "Tegning" ? "⌗ Tegning" : "📷 Byggeplass"}
-                </span>
-                <StatusBadge value={d.status} />
-              </div>
-              <div className="flex flex-wrap items-center gap-2">
-                <p className="font-semibold">{d.title}</p>
-                <SeverityBadge value={d.severity} />
-              </div>
-              <p className="text-sm text-slate-600">
-                {d.project} · {d.createdAt}
-              </p>
+              <span className="text-xl font-semibold">
+                {d.id} · Registrert →
+              </span>
+              <span>
+                {d.category} · Alvorlighetsgrad: {d.severity.toUpperCase()}
+              </span>
+              <StatusDot value={d.status} />
+              <span className="mt-2 text-lg">{d.title}</span>
+              <span className="text-sm">
+                {d.createdAt.split(" · ")[0]} ·{" "}
+                {d.source === "Tegning" ? "Tegning" : "Avvik"} ·{" "}
+                {projectNumber(d.project)}
+              </span>
             </button>
-
-            {openId === d.id && <Details deviation={d} onUpdate={onUpdate} />}
           </li>
         ))}
       </ul>
-    </div>
+
+      <button onClick={onNew} className={`${primaryButton} mx-auto`}>
+        Ny registrering
+      </button>
+    </>
   );
 }
 
@@ -103,14 +121,39 @@ function Details({
   }
 
   return (
-    <div className="grid gap-4 border-t border-mist p-4">
-      <p>{d.description}</p>
+    <div className={`${card} grid gap-5 p-5`}>
+      <h1 className={`${title} text-center`}>{d.id}</h1>
+      <p>Status: {d.status}</p>
 
-      {d.location && (
-        <p className="text-sm font-semibold text-turnip">
-          {d.location} · {d.category}
+      <div className={`${panel} grid gap-1`}>
+        <p className="text-lg font-bold">
+          Prosjektnr. {projectNumber(d.project)}
         </p>
-      )}
+        <p>
+          <strong>Sendt inn:</strong> {d.createdAt}
+        </p>
+        <p>
+          <strong>Alvorlighetsgrad:</strong> {d.severity.toUpperCase()}
+        </p>
+        <p>
+          <strong>Mottatt av:</strong>{" "}
+          {d.source === "Tegning" ? "Prosjektleder" : "HMS-ansvarlig"}
+        </p>
+        <StatusDot value={d.status} />
+      </div>
+
+      <div>
+        <p className="text-sm">Avvikstype</p>
+        <p className="text-2xl font-semibold">{d.category}</p>
+        {d.location && (
+          <p className="mt-1 text-sm font-semibold">{d.location}</p>
+        )}
+      </div>
+
+      <div>
+        <p className="text-sm">Beskrivelse</p>
+        <p className="text-lg">{d.description}</p>
+      </div>
 
       {d.image &&
         (d.pin ? (
@@ -126,38 +169,38 @@ function Details({
             ]}
           />
         ) : (
-          <img
-            src={d.image}
-            alt={d.title}
-            className="max-h-72 rounded-lg object-cover"
-          />
+          <figure className={`${panel} grid gap-2 text-center`}>
+            <img
+              src={d.image}
+              alt={d.title}
+              className="max-h-72 w-full rounded-xl object-cover"
+            />
+            <figcaption className="text-sm">Vedlegg 1 av 1</figcaption>
+          </figure>
         ))}
 
-      {/* I demoen kan alle endre status. I ekte løsning gjør prosjektleder det. */}
-      <label className="flex items-center gap-2 text-sm font-semibold">
-        Status
+      <label className="grid gap-1.5 text-sm font-bold">
+        Status (prosjektleder)
         <select
           value={d.status}
           onChange={(e) => onUpdate({ ...d, status: e.target.value as Status })}
-          className="rounded-md border border-mist p-1.5 font-normal"
+          className={select}
         >
           <option>Mottatt</option>
           <option>Under behandling</option>
           <option>Lukket</option>
         </select>
-        <span className="font-normal text-slate-500">(prosjektleder)</span>
       </label>
 
       <div className="grid gap-2">
-        <p className="font-semibold">Spørsmål og svar</p>
+        <p className="font-bold">Spørsmål og svar</p>
         {d.comments.length === 0 && (
-          <p className="text-sm text-slate-500">Ingen kommentarer ennå.</p>
+          <p className="text-sm">Ingen kommentarer ennå.</p>
         )}
         {d.comments.map((c, i) => (
-          <div key={i} className="rounded-lg bg-sage-light p-3 text-sm">
+          <div key={i} className="rounded-xl bg-panel p-3 text-sm">
             <p className="font-semibold">
-              {c.author}{" "}
-              <span className="font-normal text-slate-500">· {c.time}</span>
+              {c.author} <span className="font-normal">· {c.time}</span>
             </p>
             <p>{c.text}</p>
           </div>
@@ -169,11 +212,12 @@ function Details({
             onChange={(e) => setComment(e.target.value)}
             onKeyDown={(e) => e.key === "Enter" && addComment()}
             placeholder="Skriv en kommentar …"
-            className="flex-1 rounded-md border border-mist p-2"
+            aria-label="Kommentar"
+            className={`${field} h-12 flex-1`}
           />
           <button
             onClick={addComment}
-            className="rounded-md bg-turnip px-4 font-semibold text-white"
+            className="rounded-xl bg-primary px-4 font-semibold text-white hover:bg-primary-dark"
           >
             Send
           </button>

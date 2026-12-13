@@ -1,5 +1,6 @@
 import { useState } from "react";
-import { PROJECTS } from "../data";
+import { PROJECTS, projectNumber } from "../data";
+import { card, field, fieldLabel, primaryButton, select } from "../styles";
 
 type Props = {
   project: string;
@@ -7,21 +8,19 @@ type Props = {
   onChange: (project: string, time: string) => void;
 };
 
-// Prosjekt, dato og tid fylles ut automatisk. Brukertesten viste at folk vil
-// kunne endre dem, og at det må være tydelig at de kan endres.
 function ProjectInfo({ project, time, onChange }: Props) {
   const [editing, setEditing] = useState(false);
   const [edited, setEdited] = useState(false);
 
   if (editing) {
     return (
-      <div className="grid gap-3 rounded-lg border-2 border-turnip bg-white p-4">
-        <label className="grid gap-1 text-sm font-semibold">
+      <div className={`${card} grid gap-3 border-2 border-primary p-4`}>
+        <label className={fieldLabel}>
           Prosjekt
           <select
             value={project}
             onChange={(e) => onChange(e.target.value, time)}
-            className="rounded-md border border-mist p-2 font-normal"
+            className={select}
           >
             {PROJECTS.map((p) => (
               <option key={p}>{p}</option>
@@ -29,12 +28,12 @@ function ProjectInfo({ project, time, onChange }: Props) {
           </select>
         </label>
 
-        <label className="grid gap-1 text-sm font-semibold">
+        <label className={fieldLabel}>
           Dato og tid
           <input
             value={time}
             onChange={(e) => onChange(project, e.target.value)}
-            className="rounded-md border border-mist p-2 font-normal"
+            className={`${field} h-12`}
           />
         </label>
 
@@ -44,7 +43,7 @@ function ProjectInfo({ project, time, onChange }: Props) {
             setEditing(false);
             setEdited(true);
           }}
-          className="rounded-md bg-turnip py-2 font-semibold text-white"
+          className={primaryButton}
         >
           Lagre
         </button>
@@ -53,22 +52,19 @@ function ProjectInfo({ project, time, onChange }: Props) {
   }
 
   return (
-    <div className="flex items-center justify-between gap-3 rounded-lg bg-white p-4 ring-1 ring-mist">
-      <div>
-        <p className="font-semibold">{project}</p>
-        <p className="text-sm text-slate-600">
-          {time}
-          {edited ? " · endret av deg" : " · fylt ut automatisk"}
-        </p>
-      </div>
-
-      <button
-        type="button"
-        onClick={() => setEditing(true)}
-        className="rounded-md px-3 py-1.5 text-sm font-semibold text-turnip ring-1 ring-turnip hover:bg-sage-light"
-      >
-        Endre
-      </button>
+    <div className={`${card} grid gap-1 bg-panel p-4`}>
+      <p className="font-bold">Prosjektnr. {projectNumber(project)}</p>
+      <p className="text-sm">{time}</p>
+      <p className="text-sm">
+        {edited ? "Endret av deg. " : "Fylt ut automatisk fra brukeren din. "}
+        <button
+          type="button"
+          onClick={() => setEditing(true)}
+          className="font-semibold underline"
+        >
+          Endre
+        </button>
+      </p>
     </div>
   );
 }

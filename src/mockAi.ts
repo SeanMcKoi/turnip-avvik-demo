@@ -1,10 +1,5 @@
 import type { PlanFinding, Suggestion } from "./types";
 
-// SIMULERT AI
-// Ingenting sendes til en ekte AI-tjeneste. Svarene velges ut fra nøkkelord i
-// teksten, så demoen alltid gir et troverdig resultat. README.md forklarer
-// hvordan dette ville vært bygget på ekte.
-
 export function wait(ms: number) {
   return new Promise((resolve) => setTimeout(resolve, ms));
 }
@@ -14,9 +9,6 @@ function has(text: string, words: string[]) {
   return words.some((word) => lower.includes(word));
 }
 
-// Byggeplass: foreslår tittel, type og alvorlighetsgrad ut fra tale og bilde.
-// Ekte løsning: bilde og transkripsjon sendes til en multimodal språkmodell
-// som svarer med JSON i akkurat dette formatet.
 export function suggestFromReport(text: string, hasImage: boolean): Suggestion {
   const description = text.trim();
 
@@ -71,9 +63,6 @@ export function suggestFromReport(text: string, hasImage: boolean): Suggestion {
   };
 }
 
-// Kontor: avvik som passer demo-plantegningen (A-20-102).
-// Ekte løsning: tegningen og notatene sendes til en multimodal språkmodell
-// sammen med relevante krav fra TEK17 og tidligere avvik fra Turnip.
 const ALWAYS: PlanFinding[] = [
   {
     id: "romning",
@@ -117,7 +106,6 @@ const ALWAYS: PlanFinding[] = [
   },
 ];
 
-// Funn som bare dukker opp når notatene nevner dem.
 const FROM_NOTES: { words: string[]; finding: PlanFinding }[] = [
   {
     words: ["ventilasjon", "kanal", "bjelke"],

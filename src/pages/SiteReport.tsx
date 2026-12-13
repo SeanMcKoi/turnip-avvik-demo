@@ -1,45 +1,76 @@
 import { useState } from "react";
+import { AiSourceBadge } from "../components/Badges";
 import Confirmation from "../components/Confirmation";
 import ProjectInfo from "../components/ProjectInfo";
+import Screen from "../components/Screen";
 import SpeechInput from "../components/SpeechInput";
-import SuggestionForm from "../components/SuggestionForm";
 import WhoSees from "../components/WhoSees";
-import { DEMO_PHOTO, DEMO_SPEECH_SITE, PROJECTS, formatTime } from "../data";
+import {
+  CATEGORIES,
+  DEMO_PHOTO,
+  DEMO_SPEECH_SITE,
+  SEVERITIES,
+  formatTime,
+} from "../data";
 import { suggestFromReport, type AiSource } from "../ai";
-import type { Deviation, NewDeviation, Suggestion } from "../types";
+import {
+  field,
+  fieldLabel,
+  primaryButton,
+  secondaryButton,
+  select,
+  title as titleClass,
+} from "../styles";
+import type { Deviation, NewDeviation, Severity } from "../types";
 
 type Props = {
+  project: string;
   onSubmit: (items: NewDeviation[]) => Deviation[];
-  onShowList: () => void;
+  onOpen: (id: string) => void;
+  onBack: () => void;
 };
 
-// Mobilflyten for anleggsarbeidere: snakk inn, ta bilde, la AI fylle ut.
-function SiteReport({ onSubmit, onShowList }: Props) {
-  const [project, setProject] = useState(PROJECTS[0]);
+function SiteReport({
+  project: initialProject,
+  onSubmit,
+  onOpen,
+  onBack,
+}: Props) {
+  const [project, setProject] = useState(initialProject);
   const [time, setTime] = useState(formatTime(new Date()));
+  const [category, setCategory] = useState("");
+  const [severity, setSeverity] = useState<Severity | "">("");
+  const [title, setTitle] = useState("");
   const [text, setText] = useState("");
   const [photo, setPhoto] = useState<string | null>(null);
   const [analyzing, setAnalyzing] = useState(false);
-  const [suggestion, setSuggestion] = useState<Suggestion | null>(null);
-  const [aiSource, setAiSource] = useState<AiSource>("Simulert");
+  const [aiSource, setAiSource] = useState<AiSource | null>(null);
   const [sent, setSent] = useState<Deviation[] | null>(null);
 
   async function fillWithAi() {
     setAnalyzing(true);
-    setSuggestion(null);
     const result = await suggestFromReport(text, photo);
-    setSuggestion(result.suggestion);
+    const { suggestion } = result;
+
+    setTitle(suggestion.title);
+    setCategory(suggestion.category);
+    setSeverity(suggestion.severity);
+    if (!text.trim()) setText(suggestion.description);
     setAiSource(result.source);
     setAnalyzing(false);
   }
 
+  const canSend = Boolean(title.trim() && category && severity && text.trim());
+
   function submit() {
-    if (!suggestion) return;
+    if (!canSend || !severity) return;
 
     const created = onSubmit([
       {
-        ...suggestion,
-        description: text.trim() || suggestion.description,
+        title: title.trim(),
+        description: text.trim(),
+        category,
+        severity,
         source: "Byggeplass",
         project,
         createdAt: time,
@@ -51,112 +82,175 @@ function SiteReport({ onSubmit, onShowList }: Props) {
 
   function reset() {
     setTime(formatTime(new Date()));
+    setCategory("");
+    setSeverity("");
+    setTitle("");
     setText("");
     setPhoto(null);
-    setSuggestion(null);
+    setAiSource(null);
     setSent(null);
   }
 
   if (sent) {
     return (
-      <Confirmation deviations={sent} onNew={reset} onShowList={onShowList} />
+      <Screen onBack={onBack} width="narrow">
+        <Confirmation
+          deviations={sent}
+          onOpen={onOpen}
+          onNew={reset}
+          onHome={onBack}
+        />
+      </Screen>
     );
   }
 
   return (
-    <div className="mx-auto grid max-w-md gap-6">
-      <div>
-        <h1 className="text-2xl font-bold">Avvik på byggeplassen</h1>
-        <p className="mt-1 text-slate-600">
-          Snakk inn hva du ser og ta et bilde. AI fyller ut resten.
-        </p>
-      </div>
+    <Screen onBack={onBack}>
+      <div className="grid gap-5 lg:grid-cols-2 lg:items-start lg:gap-x-10">
+        <h1 className={`${titleClass} text-center lg:col-span-2`}>
+          Registrer Avvik
+        </h1>
 
-      <ProjectInfo
-        project={project}
-        time={time}
-        onChange={(p, t) => {
-          setProject(p);
-          setTime(t);
-        }}
-      />
+        <div className="grid gap-5 max-lg:contents">
+          <div className="max-lg:order-1">
+            <ProjectInfo
+              project={project}
+              time={time}
+              onChange={(p, t) => {
+                setProject(p);
+                setTime(t);
+              }}
+            />
+          </div>
 
-      <SpeechInput
-        value={text}
-        onChange={setText}
-        demoText={DEMO_SPEECH_SITE}
-        label="Hva har skjedd?"
-        placeholder="F.eks. «Det mangler rekkverk på stillaset …»"
-      />
+          <div className="max-lg:order-4">
+            <SpeechInput
+              value={text}
+              onChange={setText}
+              demoText={DEMO_SPEECH_SITE}
+              label="Beskriv hendelsen"
+              placeholder="F.eks. «Det mangler rekkverk på stillaset …»"
+            />
+          </div>
 
-      <div>
-        <p className="font-semibold">Bilde (valgfritt)</p>
+          <div className="grid gap-2 max-lg:order-5">
+            <p className="text-base font-bold">Bilde</p>
 
-        {photo ? (
-          <div className="mt-2 grid gap-2">
-            <img src={photo} alt="Bilde av avviket" className="rounded-lg" />
+            {photo ? (
+              <>
+                <img
+                  src={photo}
+                  alt="Bilde av avviket"
+                  className="max-h-80 w-full rounded-xl object-cover"
+                />
+                <button
+                  type="button"
+                  onClick={() => setPhoto(null)}
+                  className="justify-self-start text-sm font-semibold underline"
+                >
+                  Fjern bilde
+                </button>
+              </>
+            ) : (
+              <>
+                <label className={`${primaryButton} cursor-pointer`}>
+                  + Ta bilde
+                  <input
+                    type="file"
+                    accept="image/*"
+                    capture="environment"
+                    className="hidden"
+                    onChange={(e) => {
+                      const file = e.target.files?.[0];
+                      if (file) setPhoto(URL.createObjectURL(file));
+                    }}
+                  />
+                </label>
+                <button
+                  type="button"
+                  onClick={() => setPhoto(DEMO_PHOTO)}
+                  className="justify-self-start text-sm font-semibold underline"
+                >
+                  Bruk demo-bilde
+                </button>
+              </>
+            )}
+          </div>
+
+          <div className="grid gap-2 max-lg:order-6">
             <button
               type="button"
-              onClick={() => setPhoto(null)}
-              className="justify-self-start text-sm font-semibold text-turnip underline"
+              onClick={fillWithAi}
+              disabled={analyzing || (!text.trim() && !photo)}
+              className={`${secondaryButton} w-full text-base`}
             >
-              Fjern bilde
+              {analyzing
+                ? "AI leser beskrivelsen og bildet …"
+                : "✦ Fyll ut med AI"}
             </button>
+            {aiSource && (
+              <p className="flex flex-wrap items-center gap-2 rounded-xl border-2 border-mauve bg-white p-3 text-sm font-semibold">
+                ✦ Foreslått av AI – sjekk og endre om noe er feil
+                <AiSourceBadge source={aiSource} />
+              </p>
+            )}
           </div>
-        ) : (
-          <div className="mt-2 grid grid-cols-2 gap-2">
-            {/* På mobil åpner dette kameraet direkte. */}
-            <label className="cursor-pointer rounded-lg bg-white py-3 text-center font-semibold text-turnip ring-1 ring-turnip">
-              📷 Ta bilde
-              <input
-                type="file"
-                accept="image/*"
-                capture="environment"
-                className="hidden"
-                onChange={(e) => {
-                  const file = e.target.files?.[0];
-                  if (file) setPhoto(URL.createObjectURL(file));
-                }}
-              />
-            </label>
-            <button
-              type="button"
-              onClick={() => setPhoto(DEMO_PHOTO)}
-              className="rounded-lg bg-white py-3 font-semibold text-slate-700 ring-1 ring-mist"
+        </div>
+
+        <div className="grid gap-5 max-lg:contents lg:sticky lg:top-4">
+          <label className={`${fieldLabel} max-lg:order-2`}>
+            Avvikstype *
+            <select
+              value={category}
+              onChange={(e) => setCategory(e.target.value)}
+              className={select}
             >
-              Bruk demo-bilde
-            </button>
+              <option value="">Velg avvikstype</option>
+              {CATEGORIES.map((c) => (
+                <option key={c}>{c}</option>
+              ))}
+            </select>
+          </label>
+
+          <label className={`${fieldLabel} max-lg:order-3`}>
+            Alvorlighetsgrad *
+            <select
+              value={severity}
+              onChange={(e) => setSeverity(e.target.value as Severity)}
+              className={select}
+            >
+              <option value="">Velg alvorlighetsgrad</option>
+              {SEVERITIES.map((s) => (
+                <option key={s}>{s}</option>
+              ))}
+            </select>
+          </label>
+
+          <label className={`${fieldLabel} max-lg:order-7`}>
+            Tittel *
+            <input
+              value={title}
+              onChange={(e) => setTitle(e.target.value)}
+              placeholder="Kort og tydelig, f.eks. «Mangler rekkverk»"
+              className={`${field} h-12`}
+            />
+          </label>
+
+          <div className="max-lg:order-8">
+            <WhoSees />
           </div>
-        )}
-      </div>
 
-      <button
-        type="button"
-        onClick={fillWithAi}
-        disabled={analyzing || (!text.trim() && !photo)}
-        className="rounded-lg bg-mauve-dark py-3 font-semibold text-white disabled:opacity-40"
-      >
-        {analyzing ? "AI leser beskrivelsen og bildet …" : "✦ Fyll ut med AI"}
-      </button>
-
-      {suggestion && (
-        <>
-          <SuggestionForm
-            value={suggestion}
-            source={aiSource}
-            onChange={setSuggestion}
-          />
-          <WhoSees />
           <button
             type="button"
             onClick={submit}
-            className="rounded-lg bg-turnip py-4 text-lg font-semibold text-white hover:bg-turnip-dark"
+            disabled={!canSend}
+            className={`${primaryButton} w-full text-2xl max-lg:order-9`}
           >
-            Send inn avvik
+            Send Inn
           </button>
-        </>
-      )}
-    </div>
+        </div>
+      </div>
+    </Screen>
   );
 }
 

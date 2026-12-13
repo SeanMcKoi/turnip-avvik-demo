@@ -4,14 +4,14 @@ import type { Severity, Status } from "../types";
 const SEVERITY_COLORS: Record<Severity, string> = {
   Kritisk: "bg-red-100 text-red-800",
   Medium: "bg-amber-100 text-amber-800",
-  Lav: "bg-sage-light text-turnip-dark ring-1 ring-sage",
-  Info: "bg-slate-100 text-slate-700",
+  Lav: "bg-panel text-primary-dark ring-1 ring-sage",
+  Info: "bg-panel text-ink",
 };
 
-const STATUS_COLORS: Record<Status, string> = {
-  Mottatt: "bg-blue-100 text-blue-800",
-  "Under behandling": "bg-amber-100 text-amber-800",
-  Lukket: "bg-slate-200 text-slate-700",
+const STATUS_DOTS: Record<Status, { dot: string; label: string }> = {
+  Mottatt: { dot: "bg-sage", label: "Mottatt" },
+  "Under behandling": { dot: "bg-yellow-400", label: "Under behandling" },
+  Lukket: { dot: "bg-green-600", label: "Ferdig behandlet" },
 };
 
 export function SeverityBadge({ value }: { value: Severity }) {
@@ -24,17 +24,17 @@ export function SeverityBadge({ value }: { value: Severity }) {
   );
 }
 
-export function StatusBadge({ value }: { value: Status }) {
+export function StatusDot({ value }: { value: Status }) {
+  const { dot, label } = STATUS_DOTS[value];
+
   return (
-    <span
-      className={`rounded-full px-2.5 py-0.5 text-xs font-semibold ${STATUS_COLORS[value]}`}
-    >
-      {value}
+    <span className="flex items-center gap-2 italic">
+      <span className={`size-3 rounded-full ${dot}`} />
+      {label}
     </span>
   );
 }
 
-// Viser om svaret kom fra ekte OpenAI eller fra den simulerte reserven.
 export function AiSourceBadge({ source }: { source: AiSource }) {
   return (
     <span
@@ -44,9 +44,7 @@ export function AiSourceBadge({ source }: { source: AiSource }) {
           : "Backenden svarte ikke, så demoen brukte simulert AI"
       }
       className={`rounded-full px-2.5 py-0.5 text-xs font-semibold ${
-        source === "OpenAI"
-          ? "bg-turnip text-white"
-          : "bg-slate-100 text-slate-700"
+        source === "OpenAI" ? "bg-primary text-white" : "bg-panel text-ink"
       }`}
     >
       {source === "OpenAI" ? "OpenAI" : "Simulert AI"}

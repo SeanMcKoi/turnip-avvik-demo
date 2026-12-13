@@ -1,11 +1,8 @@
 import * as simulated from "./mockAi";
 import type { PlanFinding, Suggestion } from "./types";
 
-// Hvem som svarte: ekte OpenAI via server.ts, eller simulert AI i nettleseren.
 export type AiSource = "OpenAI" | "Simulert";
 
-// Prøver backenden først. Kjører den ikke, mangler API-nøkkel eller feiler
-// kallet, bruker vi simulert AI så demoen alltid fungerer.
 async function callBackend<T>(path: string, body: object): Promise<T> {
   const response = await fetch(path, {
     method: "POST",
@@ -18,7 +15,6 @@ async function callBackend<T>(path: string, body: object): Promise<T> {
   return response.json();
 }
 
-// Gjør et bilde (også SVG) om til JPEG, som OpenAI kan lese.
 async function toJpeg(src: string): Promise<string> {
   const img = new Image();
   img.src = src;

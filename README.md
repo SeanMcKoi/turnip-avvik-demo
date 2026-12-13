@@ -1,4 +1,4 @@
-# Turnip Avvik – demo
+# Turnip Avvik - demo
 
 Klikkbar demo av avviksregistrering for Turnip AS, laget av Team Tellur i PRO203 Smidig prosjekt (Høyskolen Kristiania, høst 2026).
 
@@ -58,7 +58,7 @@ Designvalgene bygger på funnene fra brukertestene:
 | **Lagring** | Alt ligger i minnet og nullstilles når siden lastes på nytt. | Turnip bruker TypeScript, Next.js og PostgreSQL. Avvik lagres i databasen med radnivåsikkerhet (row-level security), så data aldri deles mellom kunder. |
 | **Innlogging** | Ingen. Brukeren er «Kari Nordmann». | Innlogging med bedriftskonto (SSO, for eksempel Microsoft Entra ID). Prosjektene brukeren er tildelt hentes automatisk. |
 
-AI-kallene går via backenden, aldri direkte fra nettleseren, så API-nøkkelen ikke lekker. Bilder kan vise personer, så en ekte løsning må ha databehandleravtale, lagring i EU/EØS og gjerne automatisk sladding av ansikter.
+AI-kallene går via backenden, aldri direkte fra nettleseren, så API-nøkkelen ikke lekker. Bilder kan vise personer, så en ekte løsning må ha databehandleravtale, lagring i EU/EØS og gjerne automatisk sladding av ansikter. Med tanke på sikkerhet ville jeg også gjort dette i ett sandboxed kjøremiljø, som f.eks. Vercel. På den måten kan man logge input og outputs, sørge for at inferensen skjer i EU/EØS, og sikre at ingen data blir lagret.
 
 Den simulerte AI-en er med fordi ekte API-er krever betalte nøkler og nett. Med den kan demoen alltid kjøres og testes med brukere, også uten nøkkel eller backend.
 
