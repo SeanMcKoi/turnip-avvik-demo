@@ -27,7 +27,7 @@ function Screen({
         <button onClick={onBack} className="text-base font-semibold">
           ‹ {backLabel}
         </button>
-        <img src="/turnip-logo.webp" alt="Turnip" className="w-28 md:w-36" />
+        <img src={`${import.meta.env.BASE_URL}turnip-logo.webp`} alt="Turnip" className="w-28 md:w-36" />
       </header>
 
       {children}

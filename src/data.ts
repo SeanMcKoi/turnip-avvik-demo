@@ -26,8 +26,8 @@ export const CATEGORIES = [
 
 export const SEVERITIES: Severity[] = ["Kritisk", "Medium", "Lav", "Info"];
 
-export const DEMO_PLAN = "/demo-plantegning.svg";
-export const DEMO_PHOTO = "/demo-byggeplass.svg";
+export const DEMO_PLAN = `${import.meta.env.BASE_URL}demo-plantegning.svg`;
+export const DEMO_PHOTO = `${import.meta.env.BASE_URL}demo-byggeplass.svg`;
 
 export const DEMO_SPEECH_SITE =
   "Det mangler rekkverk på stillaset i tredje etasje på østsiden. " +

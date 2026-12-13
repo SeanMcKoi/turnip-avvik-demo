@@ -11,7 +11,7 @@ function Login({ onLogin }: Props) {
   return (
     <div className="mx-auto grid min-h-screen max-w-[440px] grid-rows-[auto_1fr_auto] gap-8 px-5 py-10">
       <div className="grid justify-items-center gap-2 text-center">
-        <img src="/turnip-logo.webp" alt="Turnip" className="w-64" />
+        <img src={`${import.meta.env.BASE_URL}turnip-logo.webp`} alt="Turnip" className="w-64" />
         <p className="text-3xl font-bold text-heading">AvviksRegistrering</p>
       </div>
 

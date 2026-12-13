@@ -13,7 +13,7 @@ function Confirmation({ deviations, onOpen, onNew, onHome }: Props) {
   return (
     <div className="grid gap-6 pt-2">
       <div className="grid justify-items-center gap-4 text-center">
-        <img src="/logo-icon-color.svg" alt="" className="h-24" />
+        <img src={`${import.meta.env.BASE_URL}logo-icon-color.svg`} alt="" className="h-24" />
         <h1 className="text-3xl font-bold text-heading">
           Takk for din registrering!
         </h1>
