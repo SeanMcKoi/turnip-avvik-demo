@@ -1,4 +1,4 @@
-# Turnip Avvik – demo
+# Turnip Avvik - demo
 
 Klikkbar demo av avviksregistrering for Turnip AS, laget av Team Tellur i PRO203 Smidig prosjekt (Høyskolen Kristiania, høst 2026).
 
