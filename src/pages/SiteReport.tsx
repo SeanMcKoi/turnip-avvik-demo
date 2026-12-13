@@ -111,29 +111,25 @@ function SiteReport({
           Registrer Avvik
         </h1>
 
-        <div className="grid gap-5 max-lg:contents">
-          <div className="max-lg:order-1">
-            <ProjectInfo
-              project={project}
-              time={time}
-              onChange={(p, t) => {
-                setProject(p);
-                setTime(t);
-              }}
-            />
-          </div>
+        <div className="grid gap-5">
+          <ProjectInfo
+            project={project}
+            time={time}
+            onChange={(p, t) => {
+              setProject(p);
+              setTime(t);
+            }}
+          />
 
-          <div className="max-lg:order-4">
-            <SpeechInput
-              value={text}
-              onChange={setText}
-              demoText={DEMO_SPEECH_SITE}
-              label="Beskriv hendelsen"
-              placeholder="F.eks. «Det mangler rekkverk på stillaset …»"
-            />
-          </div>
+          <SpeechInput
+            value={text}
+            onChange={setText}
+            demoText={DEMO_SPEECH_SITE}
+            label="Beskriv hendelsen"
+            placeholder="F.eks. «Det mangler rekkverk på stillaset …»"
+          />
 
-          <div className="grid gap-2 max-lg:order-5">
+          <div className="grid gap-2">
             <p className="text-base font-bold">Bilde</p>
 
             {photo ? (
@@ -176,8 +172,10 @@ function SiteReport({
               </>
             )}
           </div>
+        </div>
 
-          <div className="grid gap-2 max-lg:order-6">
+        <div className="grid gap-5 lg:sticky lg:top-4">
+          <div className="grid gap-2">
             <button
               type="button"
               onClick={fillWithAi}
@@ -195,10 +193,8 @@ function SiteReport({
               </p>
             )}
           </div>
-        </div>
 
-        <div className="grid gap-5 max-lg:contents lg:sticky lg:top-4">
-          <label className={`${fieldLabel} max-lg:order-2`}>
+          <label className={fieldLabel}>
             Avvikstype *
             <select
               value={category}
@@ -212,7 +208,7 @@ function SiteReport({
             </select>
           </label>
 
-          <label className={`${fieldLabel} max-lg:order-3`}>
+          <label className={fieldLabel}>
             Alvorlighetsgrad *
             <select
               value={severity}
@@ -226,7 +222,7 @@ function SiteReport({
             </select>
           </label>
 
-          <label className={`${fieldLabel} max-lg:order-7`}>
+          <label className={fieldLabel}>
             Tittel *
             <input
               value={title}
@@ -236,15 +232,13 @@ function SiteReport({
             />
           </label>
 
-          <div className="max-lg:order-8">
-            <WhoSees />
-          </div>
+          <WhoSees />
 
           <button
             type="button"
             onClick={submit}
             disabled={!canSend}
-            className={`${primaryButton} w-full text-2xl max-lg:order-9`}
+            className={`${primaryButton} w-full text-2xl`}
           >
             Send Inn
           </button>
