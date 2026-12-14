@@ -132,7 +132,7 @@ function PlanReview({
                   </button>
                 </div>
               ) : (
-                <div className="grid place-items-center gap-3 rounded-lg border-2 border-dashed border-sage px-6 py-20 text-center">
+                <div className="grid place-items-center gap-3 rounded-lg border-2 border-dashed border-field px-6 py-20 text-center">
                   <p className="text-lg font-semibold">Last opp plantegning</p>
                   <p className="text-sm">
                     PNG eller JPG. I en ekte løsning også PDF og IFC.
@@ -198,7 +198,7 @@ function PlanReview({
                         className={`grid size-6 shrink-0 place-items-center rounded-full text-xs font-bold text-white ${
                           f.severity === "Kritisk"
                             ? "bg-red-600"
-                            : "bg-amber-500"
+                            : "bg-amber-700"
                         }`}
                       >
                         {i + 1}

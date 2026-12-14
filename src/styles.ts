@@ -2,12 +2,15 @@ export const card = "rounded-2xl border border-line bg-white shadow-card";
 
 export const panel = "rounded-2xl bg-panel p-4";
 
+export const notice =
+  "rounded-xl border-l-4 border-primary bg-panel p-4 text-sm";
+
 export const title = "text-3xl font-bold text-heading";
 
 export const fieldLabel = "grid gap-1.5 text-base font-bold";
 
 export const field =
-  "w-full rounded-md border-[1.5px] border-field bg-white px-3 text-base font-normal text-ink";
+  "w-full rounded-md border-[1.5px] border-field bg-white px-3 text-base font-normal text-ink placeholder:text-ink/70";
 
 export const select = `${field} h-12`;
 
@@ -16,4 +19,4 @@ const button =
 
 export const primaryButton = `${button} bg-primary text-white hover:bg-primary-dark`;
 
-export const secondaryButton = `${button} border-2 border-sage bg-white text-heading hover:bg-panel`;
+export const secondaryButton = `${button} border-2 border-field bg-white text-heading hover:bg-panel`;

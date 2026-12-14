@@ -25,7 +25,7 @@ function PlanView({ src, pins, activeId, onSelect }: Props) {
           onClick={() => onSelect?.(pin.id)}
           style={{ left: `${pin.x}%`, top: `${pin.y}%` }}
           className={`absolute grid size-7 -translate-1/2 place-items-center rounded-full border-2 border-white text-sm font-bold text-white shadow-md transition ${
-            pin.critical ? "bg-red-600" : "bg-amber-500"
+            pin.critical ? "bg-red-600" : "bg-amber-700"
           } ${pin.id === activeId ? "scale-125 ring-4 ring-primary/40" : ""}`}
         >
           {pin.label}
