@@ -10,7 +10,7 @@ const SEVERITY_COLORS: Record<Severity, string> = {
 
 const STATUS_DOTS: Record<Status, { dot: string; label: string }> = {
   Mottatt: { dot: "bg-sage", label: "Mottatt" },
-  "Under behandling": { dot: "bg-yellow-400", label: "Under behandling" },
+  "Under behandling": { dot: "bg-amber-600", label: "Under behandling" },
   Lukket: { dot: "bg-green-600", label: "Ferdig behandlet" },
 };
 

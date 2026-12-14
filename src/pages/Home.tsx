@@ -74,7 +74,7 @@ function Choice({
   return (
     <button
       onClick={onClick}
-      className={`${card} grid content-start gap-3 border-2 border-sage p-5 text-left transition hover:bg-panel md:p-8`}
+      className={`${card} grid content-start gap-3 border-2 border-field p-5 text-left transition hover:bg-panel md:p-8`}
     >
       <span className="flex items-start justify-between gap-3">
         <span className="text-xl font-semibold text-heading md:text-2xl">

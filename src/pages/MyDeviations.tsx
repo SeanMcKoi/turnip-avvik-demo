@@ -70,7 +70,7 @@ function List({
               onClick={() => onOpen(d.id)}
               aria-current={d.id === openId}
               className={`${card} grid w-full gap-1 border-2 p-4 text-left transition hover:bg-panel ${
-                d.id === openId ? "border-primary" : "border-sage"
+                d.id === openId ? "border-primary" : "border-field"
               }`}
             >
               <span className="text-xl font-semibold">

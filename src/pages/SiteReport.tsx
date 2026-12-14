@@ -187,7 +187,7 @@ function SiteReport({
                 : "✦ Fyll ut med AI"}
             </button>
             {aiSource && (
-              <p className="flex flex-wrap items-center gap-2 rounded-xl border-2 border-mauve bg-white p-3 text-sm font-semibold">
+              <p className="flex flex-wrap items-center gap-2 rounded-xl border-l-4 border-mauve bg-panel p-4 text-sm font-semibold">
                 ✦ Foreslått av AI – sjekk og endre om noe er feil
                 <AiSourceBadge source={aiSource} />
               </p>
