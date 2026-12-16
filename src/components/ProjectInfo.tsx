@@ -1,6 +1,13 @@
 import { useState } from "react";
 import { PROJECTS, projectNumber } from "../data";
-import { card, field, fieldLabel, primaryButton, select } from "../styles";
+import {
+  card,
+  field,
+  fieldLabel,
+  primaryButton,
+  secondaryButton,
+  select,
+} from "../styles";
 
 type Props = {
   project: string;
@@ -55,17 +62,36 @@ function ProjectInfo({ project, time, onChange }: Props) {
     <div className={`${card} grid gap-1 bg-panel p-4`}>
       <p className="font-bold">Prosjektnr. {projectNumber(project)}</p>
       <p className="text-sm">{time}</p>
-      <p className="text-sm">
-        {edited ? "Endret av deg. " : "Fylt ut automatisk fra brukeren din. "}
+      <div className="mt-2 flex flex-wrap items-center justify-between gap-2">
+        <p className="text-sm">
+          {edited ? "Endret av deg." : "Fylt ut automatisk fra brukeren din."}
+        </p>
         <button
           type="button"
           onClick={() => setEditing(true)}
-          className="font-semibold underline"
+          aria-label="Endre prosjekt, dato og tid"
+          className={`${secondaryButton} px-4 py-2 text-base`}
         >
+          <PencilIcon />
           Endre
         </button>
-      </p>
+      </div>
     </div>
+  );
+}
+
+function PencilIcon() {
+  return (
+    <svg
+      viewBox="0 0 24 24"
+      className="size-5"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="2"
+      strokeLinejoin="round"
+    >
+      <path d="M4 20h4L19 9l-4-4L4 16v4ZM13 7l4 4" />
+    </svg>
   );
 }
 
