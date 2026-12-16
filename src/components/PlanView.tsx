@@ -1,3 +1,5 @@
+import type { MouseEvent } from "react";
+
 type Pin = {
   id: string;
   label: string;
@@ -11,12 +13,28 @@ type Props = {
   pins: Pin[];
   activeId?: string;
   onSelect?: (id: string) => void;
+  onPlace?: (point: { x: number; y: number }) => void;
 };
 
-function PlanView({ src, pins, activeId, onSelect }: Props) {
+function PlanView({ src, pins, activeId, onSelect, onPlace }: Props) {
+  function place(e: MouseEvent<HTMLImageElement>) {
+    if (!onPlace) return;
+
+    const box = e.currentTarget.getBoundingClientRect();
+    onPlace({
+      x: Math.round(((e.clientX - box.left) / box.width) * 100),
+      y: Math.round(((e.clientY - box.top) / box.height) * 100),
+    });
+  }
+
   return (
     <div className="relative overflow-hidden rounded-lg border border-line bg-white">
-      <img src={src} alt="Plantegning" className="block w-full" />
+      <img
+        src={src}
+        alt="Plantegning"
+        onClick={place}
+        className={`block w-full ${onPlace ? "cursor-crosshair" : ""}`}
+      />
 
       {pins.map((pin) => (
         <button

@@ -1,12 +1,13 @@
 import { useState } from "react";
 import { AiSourceBadge, SeverityBadge } from "../components/Badges";
 import Confirmation from "../components/Confirmation";
+import FindingEditor from "../components/FindingEditor";
 import PlanView from "../components/PlanView";
 import ProjectInfo from "../components/ProjectInfo";
 import Screen from "../components/Screen";
 import SpeechInput from "../components/SpeechInput";
 import WhoSees from "../components/WhoSees";
-import { DEMO_PLAN, DEMO_SPEECH_PLAN, formatTime } from "../data";
+import { CATEGORIES, DEMO_PLAN, DEMO_SPEECH_PLAN, formatTime } from "../data";
 import { findPlanDeviations, type AiSource } from "../ai";
 import { card, primaryButton, secondaryButton, title } from "../styles";
 import type { Deviation, NewDeviation, PlanFinding } from "../types";
@@ -33,18 +34,26 @@ function PlanReview({
   const [aiSource, setAiSource] = useState<AiSource>("Simulert");
   const [selected, setSelected] = useState<string[]>([]);
   const [activeId, setActiveId] = useState<string>();
+  const [editingId, setEditingId] = useState<string>();
+  const [editPin, setEditPin] = useState<{ x: number; y: number }>();
+  const [editingIsNew, setEditingIsNew] = useState(false);
   const [sent, setSent] = useState<Deviation[] | null>(null);
 
   async function analyze() {
     if (!plan) return;
 
     setAnalyzing(true);
-    setFindings([]);
+    stopEditing();
+    const manual = findings.filter((f) => f.manual);
+    setFindings(manual);
 
     const result = await findPlanDeviations(plan, notes);
-    setFindings(result.findings);
+    setFindings([...manual, ...result.findings]);
     setAiSource(result.source);
-    setSelected(result.findings.map((f) => f.id));
+    setSelected((ids) => [
+      ...ids.filter((id) => manual.some((f) => f.id === id)),
+      ...result.findings.map((f) => f.id),
+    ]);
     setAnalyzing(false);
   }
 
@@ -52,6 +61,59 @@ function PlanReview({
     setSelected((ids) =>
       ids.includes(id) ? ids.filter((i) => i !== id) : [...ids, id],
     );
+  }
+
+  function selectFinding(id: string) {
+    setActiveId((current) => (current === id ? undefined : id));
+  }
+
+  function startEditing(finding: PlanFinding) {
+    setEditingId(finding.id);
+    setEditPin(finding.pin);
+    setEditingIsNew(false);
+    setActiveId(finding.id);
+  }
+
+  function addFindingAt(pin: { x: number; y: number }) {
+    const finding: PlanFinding = {
+      id: `egen-${Date.now()}`,
+      title: "",
+      description: "",
+      category: CATEGORIES[0],
+      severity: "Medium",
+      location: "",
+      pin,
+      manual: true,
+    };
+
+    setFindings((all) => [...all, finding]);
+    setSelected((ids) => [...ids, finding.id]);
+    startEditing(finding);
+    setEditingIsNew(true);
+  }
+
+  function stopEditing() {
+    setEditingId(undefined);
+    setEditPin(undefined);
+    setEditingIsNew(false);
+  }
+
+  function cancelEditing() {
+    // A new deviation that was never saved is removed again.
+    if (editingIsNew) {
+      setFindings((all) => all.filter((f) => f.id !== editingId));
+      setSelected((ids) => ids.filter((id) => id !== editingId));
+    }
+    stopEditing();
+  }
+
+  function saveFinding(updated: PlanFinding) {
+    setFindings((all) =>
+      all.map((f) =>
+        f.id === updated.id ? { ...updated, pin: editPin ?? updated.pin } : f,
+      ),
+    );
+    stopEditing();
   }
 
   function submit() {
@@ -79,8 +141,18 @@ function PlanReview({
     setPlan(null);
     setNotes("");
     setFindings([]);
+    stopEditing();
     setSent(null);
   }
+
+  const aiCount = findings.filter((f) => !f.manual).length;
+  const manualCount = findings.length - aiCount;
+  const findingsSummary =
+    aiCount === 0
+      ? `Du har lagt til ${manualCount} avvik`
+      : manualCount === 0
+        ? `AI fant ${aiCount} mulige avvik`
+        : `AI fant ${aiCount} mulige avvik, og du har lagt til ${manualCount}`;
 
   if (sent) {
     return (
@@ -116,21 +188,33 @@ function PlanReview({
                   <PlanView
                     src={plan}
                     activeId={activeId}
-                    onSelect={setActiveId}
-                    pins={findings.map((f, i) => ({
-                      id: f.id,
-                      label: String(i + 1),
-                      x: f.pin.x,
-                      y: f.pin.y,
-                      critical: f.severity === "Kritisk",
-                    }))}
+                    onSelect={selectFinding}
+                    onPlace={editingId ? setEditPin : addFindingAt}
+                    pins={findings.map((f, i) => {
+                      const pin =
+                        f.id === editingId && editPin ? editPin : f.pin;
+                      return {
+                        id: f.id,
+                        label: String(i + 1),
+                        x: pin.x,
+                        y: pin.y,
+                        critical: f.severity === "Kritisk",
+                      };
+                    })}
                   />
-                  <button
-                    type="button"
-                    onClick={reset}
-                    className="justify-self-start text-sm font-semibold underline">
-                    Bytt tegning
-                  </button>
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <p className="text-sm">
+                      {editingId
+                        ? "Trykk på tegningen for å flytte nålen."
+                        : "Trykk på tegningen for å legge til et avvik der."}
+                    </p>
+                    <button
+                      type="button"
+                      onClick={reset}
+                      className="text-sm font-semibold underline">
+                      Bytt tegning
+                    </button>
+                  </div>
                 </div>
               ) : (
                 <div className="grid place-items-center gap-3 rounded-lg border-2 border-dashed border-field px-6 py-20 text-center">
@@ -166,14 +250,12 @@ function PlanReview({
               <div className="grid gap-3 max-lg:order-3">
                 <div>
                   <div className="flex flex-wrap items-center justify-between gap-2">
-                    <p className="font-semibold">
-                      AI fant {findings.length} mulige avvik
-                    </p>
-                    <AiSourceBadge source={aiSource} />
+                    <p className="font-semibold">{findingsSummary}</p>
+                    {aiCount > 0 && <AiSourceBadge source={aiSource} />}
                   </div>
                   <p className="text-sm">
                     Velg hvilke du vil sende inn. Trykk for å se dem på
-                    tegningen.
+                    tegningen, og på «Endre» for å rette dem opp.
                   </p>
                 </div>
 
@@ -181,7 +263,7 @@ function PlanReview({
                   {findings.map((f, i) => (
                     <li
                       key={f.id}
-                      onClick={() => setActiveId(f.id)}
+                      onClick={() => editingId !== f.id && selectFinding(f.id)}
                       className={`flex cursor-pointer gap-3 rounded-xl border-2 bg-white p-3 ${
                         f.id === activeId ? "border-primary" : "border-line"
                       }`}>
@@ -201,16 +283,33 @@ function PlanReview({
                         }`}>
                         {i + 1}
                       </span>
-                      <div className="grid gap-1">
-                        <div className="flex flex-wrap items-center gap-2">
-                          <p className="font-semibold">{f.title}</p>
-                          <SeverityBadge value={f.severity} />
+                      {f.id === editingId ? (
+                        <FindingEditor
+                          finding={f}
+                          onSave={saveFinding}
+                          onCancel={cancelEditing}
+                        />
+                      ) : (
+                        <div className="grid flex-1 content-start gap-1">
+                          <div className="flex flex-wrap items-center gap-2">
+                            <p className="font-semibold">{f.title}</p>
+                            <SeverityBadge value={f.severity} />
+                          </div>
+                          <p className="text-xs font-semibold">
+                            {f.location} · {f.category}
+                          </p>
+                          <p className="text-sm">{f.description}</p>
+                          <button
+                            type="button"
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              startEditing(f);
+                            }}
+                            className="justify-self-start text-sm font-semibold underline">
+                            Endre
+                          </button>
                         </div>
-                        <p className="text-xs font-semibold">
-                          {f.location} · {f.category}
-                        </p>
-                        <p className="text-sm">{f.description}</p>
-                      </div>
+                      )}
                     </li>
                   ))}
                 </ul>
@@ -253,7 +352,7 @@ function PlanReview({
                 <button
                   type="button"
                   onClick={submit}
-                  disabled={selected.length === 0}
+                  disabled={selected.length === 0 || Boolean(editingId)}
                   className={`${primaryButton} w-full`}>
                   Send inn {selected.length} avvik
                 </button>

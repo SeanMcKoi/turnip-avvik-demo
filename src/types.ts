@@ -35,6 +35,7 @@ export type PlanFinding = Suggestion & {
   id: string;
   location: string;
   pin: { x: number; y: number };
+  manual?: boolean;
 };
 
 export type Page = "login" | "hub" | "site" | "plan" | "list";
