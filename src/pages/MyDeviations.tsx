@@ -24,7 +24,9 @@ function MyDeviations({ deviations, initialOpenId, onUpdate, onBack }: Props) {
           <List
             deviations={deviations}
             openId={openId}
-            onOpen={setOpenId}
+            onOpen={(id) =>
+              setOpenId((current) => (current === id ? undefined : id))
+            }
             onNew={onBack}
           />
         </section>
@@ -32,7 +34,11 @@ function MyDeviations({ deviations, initialOpenId, onUpdate, onBack }: Props) {
         <section
           className={`lg:sticky lg:top-4 ${open ? "" : "max-lg:hidden"}`}>
           {open ? (
-            <Details deviation={open} onUpdate={onUpdate} />
+            <Details
+              deviation={open}
+              onUpdate={onUpdate}
+              onClose={() => setOpenId(undefined)}
+            />
           ) : (
             <p className={`${panel} p-8 text-center`}>
               Velg en registrering for å se detaljer, status og spørsmål.
@@ -128,9 +134,11 @@ function List({
 function Details({
   deviation: d,
   onUpdate,
+  onClose,
 }: {
   deviation: Deviation;
   onUpdate: (deviation: Deviation) => void;
+  onClose: () => void;
 }) {
   const [comment, setComment] = useState("");
   const [isEditing, setIsEditing] = useState(false);
@@ -153,12 +161,20 @@ function Details({
     <div className={`${card} grid gap-5 p-5`}>
       <div className="flex items-center justify-between gap-3">
         <h1 className={`${title} text-center`}>{d.id}</h1>
-        <button
-          type="button"
-          onClick={() => setIsEditing(!isEditing)}
-          className="rounded-xl border border-field px-4 py-2 font-semibold hover:bg-panel">
-          {isEditing ? "Avbryt redigering" : "Rediger avvik"}
-        </button>
+        <div className="flex items-center gap-3">
+          <button
+            type="button"
+            onClick={() => setIsEditing(!isEditing)}
+            className="rounded-xl border border-field px-4 py-2 font-semibold hover:bg-panel">
+            {isEditing ? "Avbryt redigering" : "Rediger avvik"}
+          </button>
+          <button
+            type="button"
+            onClick={onClose}
+            className="text-sm font-semibold underline max-lg:hidden">
+            Lukk
+          </button>
+        </div>
       </div>
 
       {isEditing ? (
