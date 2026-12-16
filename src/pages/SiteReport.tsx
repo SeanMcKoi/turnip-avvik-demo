@@ -62,6 +62,13 @@ function SiteReport({
   }
 
   function pickQuick(pick: (typeof QUICK_PICKS)[number]) {
+    if (title === pick.title) {
+      setTitle("");
+      if (category === pick.category) setCategory("");
+      if (severity === pick.severity) setSeverity("");
+      return;
+    }
+
     setTitle(pick.title);
     setCategory(pick.category);
     setSeverity(pick.severity);
@@ -188,7 +195,8 @@ function SiteReport({
           <fieldset className="grid gap-2">
             <legend className="text-base font-bold">Vanlige avvik</legend>
             <p className="text-sm">
-              Trykk for å fylle ut tittel, type og alvorlighetsgrad.
+              Trykk for å fylle ut tittel, type og alvorlighetsgrad. Trykk
+              igjen for å fjerne valget.
             </p>
             <div className="flex flex-wrap gap-2 pt-1">
               {QUICK_PICKS.map((pick) => (
