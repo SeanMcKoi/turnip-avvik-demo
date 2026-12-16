@@ -31,7 +31,7 @@ function FindingEditor({ finding, onSave, onCancel }: Props) {
   }
 
   return (
-    <div className="grid w-full gap-3">
+    <div className="grid w-full min-w-0 gap-3">
       <label className={fieldLabel}>
         Tittel
         <input
@@ -41,31 +41,29 @@ function FindingEditor({ finding, onSave, onCancel }: Props) {
         />
       </label>
 
-      <div className="grid gap-3 sm:grid-cols-2">
-        <label className={fieldLabel}>
-          Avvikstype
-          <select
-            value={draft.category}
-            onChange={(e) => update({ category: e.target.value })}
-            className={select}>
-            {CATEGORIES.map((c) => (
-              <option key={c}>{c}</option>
-            ))}
-          </select>
-        </label>
+      <label className={fieldLabel}>
+        Avvikstype
+        <select
+          value={draft.category}
+          onChange={(e) => update({ category: e.target.value })}
+          className={select}>
+          {CATEGORIES.map((c) => (
+            <option key={c}>{c}</option>
+          ))}
+        </select>
+      </label>
 
-        <label className={fieldLabel}>
-          Alvorlighetsgrad
-          <select
-            value={draft.severity}
-            onChange={(e) => update({ severity: e.target.value as Severity })}
-            className={select}>
-            {SEVERITIES.map((s) => (
-              <option key={s}>{s}</option>
-            ))}
-          </select>
-        </label>
-      </div>
+      <label className={fieldLabel}>
+        Alvorlighetsgrad
+        <select
+          value={draft.severity}
+          onChange={(e) => update({ severity: e.target.value as Severity })}
+          className={select}>
+          {SEVERITIES.map((s) => (
+            <option key={s}>{s}</option>
+          ))}
+        </select>
+      </label>
 
       <label className={fieldLabel}>
         Plassering
