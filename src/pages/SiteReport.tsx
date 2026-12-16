@@ -9,6 +9,7 @@ import {
   CATEGORIES,
   DEMO_PHOTO,
   DEMO_SPEECH_SITE,
+  QUICK_PICKS,
   SEVERITIES,
   formatTime,
 } from "../data";
@@ -58,6 +59,13 @@ function SiteReport({
     if (!text.trim()) setText(suggestion.description);
     setAiSource(result.source);
     setAnalyzing(false);
+  }
+
+  function pickQuick(pick: (typeof QUICK_PICKS)[number]) {
+    setTitle(pick.title);
+    setCategory(pick.category);
+    setSeverity(pick.severity);
+    setAiSource(null);
   }
 
   const canSend = Boolean(title.trim() && category && severity && text.trim());
@@ -175,6 +183,30 @@ function SiteReport({
         </div>
 
         <div className="grid gap-5 lg:sticky lg:top-4">
+          <fieldset className="grid gap-2">
+            <legend className="text-base font-bold">Vanlige avvik</legend>
+            <p className="text-sm">
+              Trykk for å fylle ut tittel, type og alvorlighetsgrad.
+            </p>
+            <div className="flex flex-wrap gap-2 pt-1">
+              {QUICK_PICKS.map((pick) => (
+                <button
+                  key={pick.title}
+                  type="button"
+                  onClick={() => pickQuick(pick)}
+                  aria-pressed={title === pick.title}
+                  className={`rounded-full border-2 px-3 py-1.5 text-sm font-semibold transition ${
+                    title === pick.title
+                      ? "border-primary bg-primary text-white"
+                      : "border-field bg-white text-heading hover:bg-panel"
+                  }`}
+                >
+                  {pick.title}
+                </button>
+              ))}
+            </div>
+          </fieldset>
+
           <div className="grid gap-2">
             <button
               type="button"

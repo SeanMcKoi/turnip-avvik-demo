@@ -1,4 +1,4 @@
-import type { Deviation, Severity } from "./types";
+import type { Deviation, Severity, Suggestion } from "./types";
 
 export const USER = "Ola Nordmann";
 
@@ -25,6 +25,25 @@ export const CATEGORIES = [
 ];
 
 export const SEVERITIES: Severity[] = ["Kritisk", "Medium", "Lav", "Info"];
+
+export const QUICK_PICKS: Omit<Suggestion, "description">[] = [
+  {
+    title: "Mangler rekkverk",
+    category: "Sikkerhet – bygg",
+    severity: "Kritisk",
+  },
+  {
+    title: "Grøft eller hull uten sperring",
+    category: "HMS",
+    severity: "Medium",
+  },
+  { title: "Mangler verneutstyr", category: "HMS", severity: "Medium" },
+  { title: "Rot og snublefare", category: "HMS", severity: "Lav" },
+  { title: "Skadet strømkabel", category: "Elektro", severity: "Kritisk" },
+  { title: "Lekkasje", category: "Rør og VVS", severity: "Medium" },
+  { title: "Blokkert rømningsvei", category: "Brann", severity: "Kritisk" },
+  { title: "Avfall ikke sortert", category: "Avfall", severity: "Lav" },
+];
 
 export const DEMO_PLAN = `${import.meta.env.BASE_URL}demo-plantegning.svg`;
 export const DEMO_PHOTO = `${import.meta.env.BASE_URL}demo-byggeplass.svg`;
