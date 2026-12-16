@@ -119,6 +119,10 @@ function SiteReport({
           Registrer Avvik
         </h1>
 
+        <div className="lg:col-span-2">
+          <WhoSees recipient="HMS-ansvarlig" />
+        </div>
+
         <div className="grid gap-5">
           <ProjectInfo
             project={project}
@@ -150,8 +154,7 @@ function SiteReport({
                 <button
                   type="button"
                   onClick={() => setPhoto(null)}
-                  className="justify-self-start text-sm font-semibold underline"
-                >
+                  className="justify-self-start text-sm font-semibold underline">
                   Fjern bilde
                 </button>
               </>
@@ -173,8 +176,7 @@ function SiteReport({
                 <button
                   type="button"
                   onClick={() => setPhoto(DEMO_PHOTO)}
-                  className="justify-self-start text-sm font-semibold underline"
-                >
+                  className="justify-self-start text-sm font-semibold underline">
                   Bruk demo-bilde
                 </button>
               </>
@@ -199,8 +201,7 @@ function SiteReport({
                     title === pick.title
                       ? "border-primary bg-primary text-white"
                       : "border-field bg-white text-heading hover:bg-panel"
-                  }`}
-                >
+                  }`}>
                   {pick.title}
                 </button>
               ))}
@@ -212,8 +213,7 @@ function SiteReport({
               type="button"
               onClick={fillWithAi}
               disabled={analyzing || (!text.trim() && !photo)}
-              className={`${secondaryButton} w-full text-base`}
-            >
+              className={`${secondaryButton} w-full text-base`}>
               {analyzing
                 ? "AI leser beskrivelsen og bildet …"
                 : "✦ Fyll ut med AI"}
@@ -231,8 +231,7 @@ function SiteReport({
             <select
               value={category}
               onChange={(e) => setCategory(e.target.value)}
-              className={select}
-            >
+              className={select}>
               <option value="">Velg avvikstype</option>
               {CATEGORIES.map((c) => (
                 <option key={c}>{c}</option>
@@ -245,8 +244,7 @@ function SiteReport({
             <select
               value={severity}
               onChange={(e) => setSeverity(e.target.value as Severity)}
-              className={select}
-            >
+              className={select}>
               <option value="">Velg alvorlighetsgrad</option>
               {SEVERITIES.map((s) => (
                 <option key={s}>{s}</option>
@@ -264,14 +262,11 @@ function SiteReport({
             />
           </label>
 
-          <WhoSees />
-
           <button
             type="button"
             onClick={submit}
             disabled={!canSend}
-            className={`${primaryButton} w-full text-2xl`}
-          >
+            className={`${primaryButton} w-full text-2xl`}>
             Send Inn
           </button>
         </div>

@@ -106,6 +106,8 @@ function PlanReview({
           </p>
         </div>
 
+        <WhoSees recipient="Prosjektleder" />
+
         <div className="grid items-start gap-6 lg:grid-cols-[1fr_400px]">
           <div className="grid gap-6 max-lg:contents">
             <div className={`${card} p-4 max-lg:order-1`}>
@@ -126,8 +128,7 @@ function PlanReview({
                   <button
                     type="button"
                     onClick={reset}
-                    className="justify-self-start text-sm font-semibold underline"
-                  >
+                    className="justify-self-start text-sm font-semibold underline">
                     Bytt tegning
                   </button>
                 </div>
@@ -153,8 +154,7 @@ function PlanReview({
                     <button
                       type="button"
                       onClick={() => setPlan(DEMO_PLAN)}
-                      className={secondaryButton}
-                    >
+                      className={secondaryButton}>
                       Bruk demo-tegning
                     </button>
                   </div>
@@ -184,8 +184,7 @@ function PlanReview({
                       onClick={() => setActiveId(f.id)}
                       className={`flex cursor-pointer gap-3 rounded-xl border-2 bg-white p-3 ${
                         f.id === activeId ? "border-primary" : "border-line"
-                      }`}
-                    >
+                      }`}>
                       <input
                         type="checkbox"
                         checked={selected.includes(f.id)}
@@ -199,8 +198,7 @@ function PlanReview({
                           f.severity === "Kritisk"
                             ? "bg-red-600"
                             : "bg-amber-700"
-                        }`}
-                      >
+                        }`}>
                         {i + 1}
                       </span>
                       <div className="grid gap-1">
@@ -243,8 +241,7 @@ function PlanReview({
                 type="button"
                 onClick={analyze}
                 disabled={!plan || analyzing}
-                className={`${secondaryButton} w-full text-base`}
-              >
+                className={`${secondaryButton} w-full text-base`}>
                 {analyzing
                   ? "AI sjekker tegningen mot TEK17 …"
                   : "✦ Finn avvik med AI"}
@@ -253,14 +250,11 @@ function PlanReview({
 
             {findings.length > 0 && (
               <div className="grid gap-5 max-lg:order-4">
-                <WhoSees />
-
                 <button
                   type="button"
                   onClick={submit}
                   disabled={selected.length === 0}
-                  className={`${primaryButton} w-full`}
-                >
+                  className={`${primaryButton} w-full`}>
                   Send inn {selected.length} avvik
                 </button>
               </div>
