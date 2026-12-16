@@ -35,9 +35,9 @@ Etter innlogging velger brukeren mellom to innganger:
 | Inngang | Hvem | Flyt |
 | --- | --- | --- |
 | **Avvik på byggeplassen** (mobil) | Anleggsarbeidere og ingeniører i felt | Snakk inn hva som har skjedd → ta bilde (valgfritt) → AI fyller ut tittel, type og alvorlighetsgrad → sjekk og send inn |
-| **Sjekk tegninger** (PC) | Byggingeniører på kontoret | Last opp plantegning → skriv eller snakk inn notater → AI markerer mulige avvik på tegningen med akse og TEK17-krav → velg hvilke som skal sendes inn |
+| **Sjekk tegninger** (PC) | Byggingeniører på kontoret | Last opp plantegning → skriv eller snakk inn notater → AI markerer mulige avvik på tegningen med akse og TEK17-krav → rett opp avvikene, flytt nålene eller trykk på tegningen for å legge til egne avvik → velg hvilke som skal sendes inn |
 
-Under **Mine avvik** følger brukeren status (mottatt, under behandling, lukket) og svarer på spørsmål i en tråd per avvik.
+Under **Mine avvik** følger brukeren status (mottatt, under behandling, lukket), redigerer avvik og svarer på spørsmål i en tråd per avvik.
 
 Designvalgene bygger på funnene fra brukertestene:
 
