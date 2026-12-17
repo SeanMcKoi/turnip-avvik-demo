@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { PROJECTS, START_DEVIATIONS } from "./data";
+import { PROJECTS, START_DEVIATIONS, formatTime } from "./data";
 import Home from "./pages/Home";
 import Login from "./pages/Login";
 import MyDeviations from "./pages/MyDeviations";
@@ -19,6 +19,7 @@ function App() {
       ...item,
       id: `AVV-2026-${String(nextNumber + i).padStart(4, "0")}`,
       status: "Mottatt",
+      registeredAt: formatTime(new Date()),
       comments: [],
     }));
 

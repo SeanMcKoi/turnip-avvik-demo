@@ -9,6 +9,7 @@ const DESKTOP_WIDTH = {
 type Props = {
   backLabel?: string;
   onBack: () => void;
+  onHome?: () => void;
   width?: keyof typeof DESKTOP_WIDTH;
   children: ReactNode;
 };
@@ -16,9 +17,18 @@ type Props = {
 function Screen({
   backLabel = "Tilbake",
   onBack,
+  onHome,
   width = "normal",
   children,
 }: Props) {
+  const logo = (
+    <img
+      src={`${import.meta.env.BASE_URL}turnip-logo.webp`}
+      alt="Turnip"
+      className="w-28 md:w-36"
+    />
+  );
+
   return (
     <div
       className={`mx-auto max-w-[440px] px-5 pb-12 md:px-8 ${DESKTOP_WIDTH[width]}`}
@@ -27,7 +37,13 @@ function Screen({
         <button onClick={onBack} className="text-base font-semibold">
           ‹ {backLabel}
         </button>
-        <img src={`${import.meta.env.BASE_URL}turnip-logo.webp`} alt="Turnip" className="w-28 md:w-36" />
+        {onHome ? (
+          <button onClick={onHome} aria-label="Gå til hjem">
+            {logo}
+          </button>
+        ) : (
+          logo
+        )}
       </header>
 
       {children}

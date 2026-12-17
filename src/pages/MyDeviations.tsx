@@ -18,7 +18,11 @@ function MyDeviations({ deviations, initialOpenId, onUpdate, onBack }: Props) {
   const open = deviations.find((d) => d.id === openId);
 
   return (
-    <Screen onBack={open ? () => setOpenId(undefined) : onBack} width="wide">
+    <Screen
+      onBack={open ? () => setOpenId(undefined) : onBack}
+      onHome={onBack}
+      width="wide"
+    >
       <div className="grid gap-6 lg:grid-cols-[minmax(0,26rem)_1fr] lg:items-start">
         <section className={`grid gap-5 ${open ? "max-lg:hidden" : ""}`}>
           <List
@@ -195,8 +199,13 @@ function Details({
               Prosjektnr. {projectNumber(d.project)}
             </p>
             <p>
-              <strong>Sendt inn:</strong> {d.createdAt}
+              <strong>Tidspunkt for avviket:</strong> {d.createdAt}
             </p>
+            {d.registeredAt && d.registeredAt !== d.createdAt && (
+              <p>
+                <strong>Registrert:</strong> {d.registeredAt}
+              </p>
+            )}
             <p>
               <strong>Alvorlighetsgrad:</strong> {d.severity.toUpperCase()}
             </p>
