@@ -55,7 +55,7 @@ function Home({ project, onProjectChange, onNavigate, onLogout }: Props) {
           onClick={() => onNavigate("list")}
           className={`${secondaryButton} mt-4 w-full text-base md:col-span-2 md:w-auto md:justify-self-center md:px-10`}
         >
-          Se tidligere registrerte saker
+          Mine Registreringer
         </button>
       </div>
     </Screen>

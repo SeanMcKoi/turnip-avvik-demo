@@ -12,6 +12,12 @@ import { findPlanDeviations, type AiSource } from "../ai";
 import { card, primaryButton, secondaryButton, title } from "../styles";
 import type { Deviation, NewDeviation, PlanFinding } from "../types";
 
+type RemovedFinding = {
+  finding: PlanFinding;
+  index: number;
+  wasSelected: boolean;
+};
+
 type Props = {
   project: string;
   onSubmit: (items: NewDeviation[]) => Deviation[];
@@ -26,7 +32,7 @@ function PlanReview({
   onBack,
 }: Props) {
   const [project, setProject] = useState(initialProject);
-  const [time, setTime] = useState(formatTime(new Date()));
+  const [time, setTime] = useState(() => new Date());
   const [plan, setPlan] = useState<string | null>(null);
   const [notes, setNotes] = useState("");
   const [analyzing, setAnalyzing] = useState(false);
@@ -38,6 +44,7 @@ function PlanReview({
   const [editPin, setEditPin] = useState<{ x: number; y: number }>();
   const [editingIsNew, setEditingIsNew] = useState(false);
   const [sent, setSent] = useState<Deviation[] | null>(null);
+  const [removed, setRemoved] = useState<RemovedFinding>();
 
   async function analyze() {
     if (!plan) return;
@@ -116,6 +123,33 @@ function PlanReview({
     stopEditing();
   }
 
+  function removeFinding(id: string) {
+    const index = findings.findIndex((f) => f.id === id);
+    if (index === -1) return;
+
+    setRemoved({
+      finding: findings[index],
+      index,
+      wasSelected: selected.includes(id),
+    });
+    setFindings((all) => all.filter((f) => f.id !== id));
+    setSelected((ids) => ids.filter((i) => i !== id));
+    if (activeId === id) setActiveId(undefined);
+  }
+
+  function undoRemove() {
+    if (!removed) return;
+
+    const { finding, index, wasSelected } = removed;
+    setFindings((all) => [
+      ...all.slice(0, index),
+      finding,
+      ...all.slice(index),
+    ]);
+    if (wasSelected) setSelected((ids) => [...ids, finding.id]);
+    setRemoved(undefined);
+  }
+
   function submit() {
     if (!plan) return;
 
@@ -131,7 +165,7 @@ function PlanReview({
         image: plan,
         source: "Tegning" as const,
         project,
-        createdAt: time,
+        createdAt: formatTime(time),
       }));
 
     setSent(onSubmit(items));
@@ -142,6 +176,7 @@ function PlanReview({
     setNotes("");
     setFindings([]);
     stopEditing();
+    setRemoved(undefined);
     setSent(null);
   }
 
@@ -156,7 +191,7 @@ function PlanReview({
 
   if (sent) {
     return (
-      <Screen onBack={onBack} width="narrow">
+      <Screen onBack={onBack} onHome={onBack} width="narrow">
         <Confirmation
           deviations={sent}
           onOpen={onOpen}
@@ -168,7 +203,7 @@ function PlanReview({
   }
 
   return (
-    <Screen onBack={onBack} width="wide">
+    <Screen onBack={onBack} onHome={onBack} width="wide">
       <div className="grid gap-6">
         <div>
           <h1 className={title}>Prosjektering og administrasjon</h1>
@@ -215,6 +250,19 @@ function PlanReview({
                       Bytt tegning
                     </button>
                   </div>
+                  {removed && (
+                    <div
+                      role="status"
+                      className="flex flex-wrap items-center justify-between gap-2 rounded-xl bg-panel px-4 py-3 text-sm">
+                      <p>Du fjernet «{removed.finding.title}».</p>
+                      <button
+                        type="button"
+                        onClick={undoRemove}
+                        className="font-semibold underline">
+                        Angre
+                      </button>
+                    </div>
+                  )}
                 </div>
               ) : (
                 <div className="grid place-items-center gap-3 rounded-lg border-2 border-dashed border-field px-6 py-20 text-center">
@@ -255,7 +303,8 @@ function PlanReview({
                   </div>
                   <p className="text-sm">
                     Velg hvilke du vil sende inn. Trykk for å se dem på
-                    tegningen, og på «Endre» for å rette dem opp.
+                    tegningen, og på «Endre» for å rette dem opp. Avvik du
+                    har lagt til selv, kan du fjerne.
                   </p>
                 </div>
 
@@ -299,15 +348,28 @@ function PlanReview({
                             {f.location} · {f.category}
                           </p>
                           <p className="text-sm">{f.description}</p>
-                          <button
-                            type="button"
-                            onClick={(e) => {
-                              e.stopPropagation();
-                              startEditing(f);
-                            }}
-                            className="justify-self-start text-sm font-semibold underline">
-                            Endre
-                          </button>
+                          <div className="flex gap-4">
+                            <button
+                              type="button"
+                              onClick={(e) => {
+                                e.stopPropagation();
+                                startEditing(f);
+                              }}
+                              className="text-sm font-semibold underline">
+                              Endre
+                            </button>
+                            {f.manual && (
+                              <button
+                                type="button"
+                                onClick={(e) => {
+                                  e.stopPropagation();
+                                  removeFinding(f.id);
+                                }}
+                                className="text-sm font-semibold underline">
+                                Fjern
+                              </button>
+                            )}
+                          </div>
                         </div>
                       )}
                     </li>

@@ -38,7 +38,7 @@ function SiteReport({
   onBack,
 }: Props) {
   const [project, setProject] = useState(initialProject);
-  const [time, setTime] = useState(formatTime(new Date()));
+  const [time, setTime] = useState(() => new Date());
   const [category, setCategory] = useState("");
   const [severity, setSeverity] = useState<Severity | "">("");
   const [title, setTitle] = useState("");
@@ -88,7 +88,7 @@ function SiteReport({
         severity,
         source: "Byggeplass",
         project,
-        createdAt: time,
+        createdAt: formatTime(time),
         image: photo ?? undefined,
       },
     ]);
@@ -96,7 +96,7 @@ function SiteReport({
   }
 
   function reset() {
-    setTime(formatTime(new Date()));
+    setTime(new Date());
     setCategory("");
     setSeverity("");
     setTitle("");
@@ -108,7 +108,7 @@ function SiteReport({
 
   if (sent) {
     return (
-      <Screen onBack={onBack} width="narrow">
+      <Screen onBack={onBack} onHome={onBack} width="narrow">
         <Confirmation
           deviations={sent}
           onOpen={onOpen}
@@ -120,7 +120,7 @@ function SiteReport({
   }
 
   return (
-    <Screen onBack={onBack}>
+    <Screen onBack={onBack} onHome={onBack}>
       <div className="grid gap-5 lg:grid-cols-2 lg:items-start lg:gap-x-10">
         <h1 className={`${titleClass} text-center lg:col-span-2`}>
           Registrer Avvik

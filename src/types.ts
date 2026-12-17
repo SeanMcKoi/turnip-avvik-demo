@@ -20,6 +20,7 @@ export type Deviation = {
   source: Source;
   project: string;
   createdAt: string;
+  registeredAt?: string;
   image?: string;
   pin?: { x: number; y: number };
   location?: string;
@@ -40,4 +41,7 @@ export type PlanFinding = Suggestion & {
 
 export type Page = "login" | "hub" | "site" | "plan" | "list";
 
-export type NewDeviation = Omit<Deviation, "id" | "status" | "comments">;
+export type NewDeviation = Omit<
+  Deviation,
+  "id" | "status" | "comments" | "registeredAt"
+>;
